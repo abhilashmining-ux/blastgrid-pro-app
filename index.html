@@ -1,0 +1,4131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BlastGrid Pro — Realistic Blasting Pattern & Nonel Delay Designer</title>
+  <style>
+    :root {
+      --bg-app: #0d1217;
+      --bg-panel: #141c24;
+      --bg-card: #1b2530;
+      --bg-input: #0f161d;
+      --border: #2a3746;
+      --border-strong: #3a4c60;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-dim: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-dim: rgba(239, 68, 68, 0.16);
+      --safe: #10b981;
+      --safe-dim: rgba(16, 185, 129, 0.16);
+      --info: #38bdf8;
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0d1217;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: #23303e; border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: var(--accent);
+      color: #0d1217;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger {
+      background: var(--danger-dim);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+    select.header-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Two-Window Tab Switcher in Header */
+    .window-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .window-tabs button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .window-tabs button.active {
+      background: var(--accent);
+      color: #0d1217;
+      box-shadow: 0 1px 6px rgba(245, 158, 11, 0.35);
+    }
+
+    /* Full-Screen Dedicated Windows */
+    body.view-setup aside.sidebar {
+      position: static !important;
+      transform: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      border-right: none !important;
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      align-content: start;
+      gap: 12px;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    body.view-setup main.stage {
+      display: none !important;
+    }
+
+    body.view-sequence aside.sidebar {
+      display: none !important;
+    }
+    body.view-sequence main.stage {
+      display: flex !important;
+      width: 100% !important;
+    }
+    /* Keep the Blast Sequence window ultra-clean: hide cluttered quick bar & extra KPI strip */
+    body.view-sequence .quick-bar {
+      display: none !important;
+    }
+    body.view-sequence .mobile-sidebar-toggle {
+      display: none !important;
+    }
+
+    @media (max-width: 820px) {
+      body.view-setup aside.sidebar {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        padding: 5px 8px;
+        gap: 5px;
+      }
+      .kpi {
+        min-width: 88px;
+        padding: 4px 7px;
+      }
+      .kpi-value {
+        font-size: 11.5px;
+      }
+      .safety-meter {
+        display: none;
+      }
+      .canvas-hint {
+        font-size: 10.5px;
+        padding: 4px 9px;
+      }
+      header {
+        flex-wrap: wrap;
+        padding: 7px 10px;
+      }
+      .window-tabs button {
+        padding: 5px 9px;
+        font-size: 11px;
+      }
+    }
+
+    /* Blasting-Only Full-Screen View */
+    body.view-sequence header,
+    body.view-sequence aside.sidebar,
+    body.view-sequence .kpi-strip,
+    body.view-sequence .quick-bar,
+    body.view-sequence .canvas-hint,
+    body.view-sequence .canvas-legend {
+      display: none !important;
+    }
+    body.view-sequence .workspace {
+      height: 100dvh;
+      width: 100vw;
+    }
+    body.view-sequence .canvas-wrap {
+      height: 100%;
+      width: 100%;
+    }
+    body.view-sequence .sim-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 24px));
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 18, 23, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+      z-index: 25;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    body.view-sequence .sim-bar #speedSelect,
+    body.view-sequence .sim-bar #simFiredCount {
+      display: none !important;
+    }
+    body.view-sequence .safety-banner.show.danger,
+    body.view-sequence .safety-banner.show.adjusted {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(560px, calc(100vw - 24px));
+      border-radius: 10px;
+      z-index: 35;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(239, 68, 68, 0.85);
+      background: rgba(127, 29, 29, 0.94);
+      color: #fef2f2;
+      padding: 8px 12px;
+      font-weight: 700;
+    }
+    body.view-sequence .safety-banner.show.adjusted {
+      border-color: rgba(245, 158, 11, 0.75);
+      background: rgba(120, 53, 15, 0.92);
+      color: #fef3c7;
+    }
+    body.view-sequence .safety-banner.show.overlap {
+      display: none !important;
+    }
+    body.view-sequence .canvas-tools {
+      top: 12px;
+      right: 12px;
+    }
+    .floating-edit-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 30;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: rgba(13, 18, 23, 0.86);
+      backdrop-filter: blur(8px);
+      color: #fde68a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      gap: 6px;
+    }
+    .floating-edit-btn:hover {
+      background: #f59e0b;
+      color: #0d1217;
+    }
+    body.view-sequence .floating-edit-btn {
+      display: inline-flex;
+    }
+    body.view-setup header .header-actions {
+      display: flex;
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Left Sidebar Controls */
+    aside.sidebar {
+      width: 332px;
+      min-width: 290px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px;
+      gap: 12px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    aside.sidebar::-webkit-scrollbar { width: 6px; }
+    aside.sidebar::-webkit-scrollbar-thumb { background: #2c3a49; border-radius: 99px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Mode Segmented Switch */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .segmented button.active {
+      background: var(--accent);
+      color: #0d1217;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .segmented.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .segmented.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .field-label-row strong {
+      color: var(--text-main);
+      font-size: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .num-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-input:focus { border-color: var(--accent); }
+
+    .unit-tag {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Quick-Tap Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip:hover { border-color: var(--border-strong); color: var(--text-main); }
+    .chip.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    /* Color dot badges matching real Nonel tubes */
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Rows & Holes List */
+    .rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .row-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-dim);
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .step-btn:hover { background: #263445; }
+
+    .step-val {
+      width: 40px;
+      text-align: center;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-val:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .del-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-btn:hover { color: var(--danger); background: var(--danger-dim); }
+    .del-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #2b3847;
+      border-radius: 99px;
+      transition: background 0.15s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 3px;
+      top: 3px;
+      background: #e2e8f0;
+      border-radius: 50%;
+      transition: transform 0.15s;
+    }
+
+    .toggle-switch input:checked + .slider { background: var(--safe); }
+    .toggle-switch input:checked + .slider::before { transform: translateX(15px); }
+
+    /* Right Main Canvas Area */
+    main.stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      background: #0b0f14;
+    }
+
+    /* Alert / Safety Banner */
+    .safety-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+      border-bottom: 1px solid transparent;
+    }
+
+    .safety-banner.show { display: flex; flex-wrap: wrap; }
+    .safety-banner.adjusted {
+      background: rgba(245, 158, 11, 0.14);
+      border-bottom-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+    .safety-banner.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-bottom-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .safety-banner.overlap {
+      background: rgba(56, 189, 248, 0.12);
+      border-bottom-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    /* Top KPI Bar */
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 28, 36, 0.92);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      min-width: 104px;
+      flex-shrink: 0;
+    }
+
+    .kpi-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .kpi-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px;
+    }
+
+    .kpi.safe .kpi-value { color: #34d399; }
+    .kpi.warn .kpi-value { color: #fbbf24; }
+    .kpi.danger .kpi-value { color: #f87171; }
+
+    .safety-meter {
+      flex: 1;
+      min-width: 140px;
+      max-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 0 4px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      background: #0d1217;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--safe);
+      transition: width 0.25s, background 0.25s;
+    }
+
+    /* Always-Visible Quick Control Bar (Rows, Holes, Nonel Types) */
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: #111820;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 8;
+    }
+
+    .qb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 6px;
+    }
+
+    .qb-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .qb-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 3px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      max-width: 155px;
+    }
+
+    .qb-select:focus { border-color: var(--accent); }
+
+    .qb-num {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 3px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      width: 44px;
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qb-num:focus { border-color: var(--accent); }
+
+    .qb-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .qb-btn:hover { background: #263445; border-color: var(--accent); }
+    .qb-val {
+      min-width: 20px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-hover);
+    }
+
+    /* Canvas Container */
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 220px;
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    canvas#blastCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Hint Pill */
+    .canvas-hint {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 18, 23, 0.86);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(6px);
+      color: var(--text-main);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      z-index: 5;
+    }
+
+    /* Floating Legend */
+    .canvas-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(13, 18, 23, 0.86);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    /* Floating View Tools */
+    .canvas-tools {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 6;
+    }
+
+    /* Hole Inspector Popup */
+    .inspector {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 245px;
+      background: rgba(20, 28, 36, 0.96);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      padding: 11px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 12;
+    }
+
+    .inspector.show { display: flex; }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .insp-cell {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+    }
+
+    .insp-cell span { display: block; color: var(--text-dim); font-size: 9.5px; text-transform: uppercase; }
+    .insp-cell strong { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+    /* Bottom Simulation Playback Bar */
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .sim-scrubber {
+      flex: 1;
+      min-width: 120px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"].scrubber {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .sim-time {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 90px;
+      text-align: right;
+      color: var(--accent-hover);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-strong);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile / Narrow Panel Responsiveness */
+    .mobile-sidebar-toggle { display: none; }
+
+    @media (max-width: 820px) {
+      .mobile-sidebar-toggle { display: inline-flex; }
+      .brand-sub { display: none; }
+      aside.sidebar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: min(320px, 88vw);
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+        box-shadow: 6px 0 28px rgba(0, 0, 0, 0.55);
+      }
+      aside.sidebar.open { transform: translateX(0); }
+      .canvas-legend { display: none; }
+      .inspector { left: 10px; right: 10px; width: auto; bottom: 10px; }
+    }
+  </style>
+</head>
+<body class="view-sequence">
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <button class="btn btn-icon mobile-sidebar-toggle" id="btnToggleSidebar" title="Toggle Controls" aria-label="Toggle Controls">☰</button>
+      <div class="brand-icon">B</div>
+      <div class="brand-text">
+        <span class="brand-title">BlastGrid Pro</span>
+        <span class="brand-sub">Realistic Nonel Tie-Up Designer · Tiger Det &amp; DTH Safety</span>
+      </div>
+    </div>
+
+    <div class="window-tabs" id="windowTabs">
+      <button type="button" data-view="setup" id="tabSetup">⚙ Setup</button>
+      <button type="button" data-view="sequence" id="tabSequence" class="active">🎯 Blast Sequence</button>
+    </div>
+
+    <div class="header-actions">
+      <select class="header-select" id="presetSelect" title="Load Pattern Preset">
+        <option value="2x10_staggered">Preset: 2×10 Staggered</option>
+        <option value="3x8_limestone">Preset: 3×8 Bench</option>
+        <option value="4x7_vcut">Preset: 4×7 V-Cut</option>
+        <option value="3row_uneven">Preset: 3-Row Uneven</option>
+      </select>
+      <button class="btn btn-primary" id="btnExportPNG" title="Save Shareable Diagram as PNG">Save PNG</button>
+      <button class="btn" id="btnExportCSV" title="Export Firing Sequence CSV">CSV</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+
+    <!-- Sidebar Controls -->
+    <aside class="sidebar" id="sidebar">
+
+      <!-- Tap Mode Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Canvas Interaction Mode</div>
+        </div>
+        <div class="segmented" id="modeSegmented">
+          <button type="button" data-mode="zero" class="active">⚡ Auto Tie-Up</button>
+          <button type="button" data-mode="manual">✎ Manual Draw</button>
+          <button type="button" data-mode="inspect">🔍 Inspect</button>
+        </div>
+        <div style="font-size: 10.5px; color: var(--text-muted); line-height: 1.35;" id="modeDescription">
+          Tap any hole to move the <strong>Tiger Det (0 ms)</strong>. Surface delays auto-adjust outward and stay ≤ DTH.
+        </div>
+        <div id="manualControls" style="display:none; gap:6px;">
+          <button type="button" class="btn btn-sm" id="btnUndoManual" style="flex:1;">↩ Undo Link</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnClearManual" style="flex:1;">Clear Manual</button>
+        </div>
+      </div>
+
+      <!-- Delay Timing Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Delay Timing (Nonel)</div>
+          <label class="toggle-row" style="font-size: 10.5px; color: var(--safe);" title="Automatically step down surface delays if they would exceed DTH">
+            <span>Auto-Cap</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="chkAutoCap" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+          <label class="toggle-row" style="font-size: 10.5px; color: var(--accent-hover); margin-left:6px;" title="Ensure no two holes blast at the exact same surface millisecond">
+            <span>No Same ms</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="chkUniqueMs" />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+
+        <!-- DTH Delay -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <strong>DTH Nonel Type &amp; Delay</strong>
+            <span class="unit-tag">MAX LIMIT</span>
+          </div>
+          <select class="header-select" id="selDthType" style="width:100%;">
+            <option value="250|12">DTH Nonel 25 / 250 ms (12 m)</option>
+            <option value="300|15">DTH Nonel 25 / 300 ms (15 m)</option>
+            <option value="400|18">DTH Nonel 25 / 400 ms (18 m)</option>
+            <option value="450|18">DTH Nonel 25 / 450 ms (18 m)</option>
+            <option value="500|24" selected>DTH Nonel 25 / 500 ms (24 m)</option>
+            <option value="custom">Custom DTH Delay / Length</option>
+          </select>
+          <div class="input-row">
+            <input type="number" id="inpDthDelay" class="num-input" min="50" max="2000" step="25" value="500" />
+            <span class="unit-tag">ms</span>
+          </div>
+          <div class="chips" id="dthChips">
+            <button type="button" class="chip" data-val="250">250</button>
+            <button type="button" class="chip" data-val="300">300</button>
+            <button type="button" class="chip" data-val="400">400</button>
+            <button type="button" class="chip" data-val="450">450</button>
+            <button type="button" class="chip active" data-val="500">500</button>
+          </div>
+          <div class="grid-2" style="margin-top:4px;">
+            <div class="field-group">
+              <span class="field-label-row" style="font-size:10.5px;">DTH Length (m)</span>
+              <input type="number" id="inpDthLength" class="num-input" min="3" max="50" step="1" value="18" style="padding:4px 7px; font-size:12px;" />
+            </div>
+            <div class="field-group">
+              <span class="field-label-row" style="font-size:10.5px;">Tiger Det (Nos)</span>
+              <input type="number" id="inpTigerDet" class="num-input" min="1" max="10" step="1" value="1" style="padding:4px 7px; font-size:12px;" />
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:6px;">
+            <span class="field-label-row" style="font-size:10.5px;">DTH Nonel (Nos) <span id="lblDthNonelMode" style="color:var(--accent-hover); font-size:9.5px; margin-left:4px;">AUTO</span></span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="inpDthNonel" class="num-input" min="0" max="2000" step="1" value="20" readonly style="padding:4px 7px; font-size:12px; flex:1; opacity:0.85;" />
+              <button type="button" class="btn btn-sm" id="btnEditDthNonel" style="padding:4px 10px; font-size:11px; white-space:nowrap;">Edit</button>
+            </div>
+          </div>
+          <div class="field-group" style="margin-top:6px;">
+            <span class="field-label-row" style="font-size:10.5px;">Surface Nonel (Nos) <span id="lblSurfaceNonelMode" style="color:var(--accent-hover); font-size:9.5px; margin-left:4px;">AUTO</span></span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="inpSurfaceNonel" class="num-input" min="0" max="1000" step="1" value="19" readonly style="padding:4px 7px; font-size:12px; flex:1; opacity:0.85;" />
+              <button type="button" class="btn btn-sm" id="btnEditSurfaceNonel" style="padding:4px 10px; font-size:11px; white-space:nowrap;">Edit</button>
+            </div>
+          </div>
+          <!-- TLD & Surface Delay Stock Availability -->
+          <div style="margin-top:8px; padding-top:7px; border-top:1px dashed var(--border);">
+            <div class="field-label-row" style="font-size:10.5px; margin-bottom:6px;">
+              <span><strong>TLD &amp; Surface Delay Stock</strong></span>
+              <label class="toggle-row" style="font-size:10px; color:var(--accent-hover);">
+                <span>Strict Cap</span>
+                <span class="toggle-switch" style="transform:scale(0.82); transform-origin:right center;">
+                  <input type="checkbox" id="chkUseStock" checked />
+                  <span class="slider"></span>
+                </span>
+              </label>
+            </div>
+
+            <!-- TLD (Row-to-Row) -->
+            <div class="field-group" style="margin-bottom:8px;">
+              <div class="field-label-row" style="font-size:10.5px;">
+                <span><span class="dot" style="background:#e2e8f0; margin-right:4px;"></span><strong>TLD</strong> (Row-to-Row)</span>
+                <span class="unit-tag" id="lblInterColor">WHITE</span>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <span class="field-label-row" style="font-size:9.5px;">Delay (ms)</span>
+                  <input type="number" id="inpInterDelay" class="num-input" min="0" max="500" step="1" value="42" style="padding:4px 7px; font-size:12px;" />
+                </div>
+                <div class="field-group">
+                  <span class="field-label-row" style="font-size:9.5px;">Available (Nos)</span>
+                  <input type="number" id="inpStock42" class="num-input" min="0" max="500" step="1" value="1" style="padding:4px 7px; font-size:12px;" />
+                </div>
+              </div>
+              <div class="chips" id="interDelayChips" style="margin-top:4px;">
+                <button type="button" class="chip" data-val="17"><span class="dot" style="background:#facc15; margin-right:3px;"></span>17</button>
+                <button type="button" class="chip" data-val="25"><span class="dot" style="background:#ef4444; margin-right:3px;"></span>25</button>
+                <button type="button" class="chip active" data-val="42"><span class="dot" style="background:#e2e8f0; margin-right:3px;"></span>42</button>
+                <button type="button" class="chip" data-val="67"><span class="dot" style="background:#38bdf8; margin-right:3px;"></span>67</button>
+                <button type="button" class="chip" data-val="100"><span class="dot" style="background:#a855f7; margin-right:3px;"></span>100</button>
+              </div>
+            </div>
+
+            <!-- Surface Delay (Along Spacing) -->
+            <div class="field-group">
+              <div class="field-label-row" style="font-size:10.5px;">
+                <span><span class="dot" style="background:#ef4444; margin-right:4px;"></span><strong>Surface Delay</strong> (Along Spacing)</span>
+                <span class="unit-tag" id="lblRowColor">RED</span>
+              </div>
+              <div class="grid-2">
+                <div class="field-group">
+                  <span class="field-label-row" style="font-size:9.5px;">Delay (ms)</span>
+                  <input type="number" id="inpRowDelay" class="num-input" min="0" max="500" step="1" value="25" style="padding:4px 7px; font-size:12px;" />
+                </div>
+                <div class="field-group">
+                  <span class="field-label-row" style="font-size:9.5px;">Available (Nos)</span>
+                  <input type="number" id="inpStock25" class="num-input" min="0" max="500" step="1" value="30" style="padding:4px 7px; font-size:12px;" />
+                </div>
+              </div>
+              <div class="chips" id="rowDelayChips" style="margin-top:4px;">
+                <button type="button" class="chip" data-val="17"><span class="dot" style="background:#facc15; margin-right:3px;"></span>17</button>
+                <button type="button" class="chip active" data-val="25"><span class="dot" style="background:#ef4444; margin-right:3px;"></span>25</button>
+                <button type="button" class="chip" data-val="42"><span class="dot" style="background:#e2e8f0; margin-right:3px;"></span>42</button>
+                <button type="button" class="chip" data-val="67"><span class="dot" style="background:#38bdf8; margin-right:3px;"></span>67</button>
+                <button type="button" class="chip" data-val="100"><span class="dot" style="background:#a855f7; margin-right:3px;"></span>100</button>
+              </div>
+            </div>
+
+            <div id="stockUsageSummary" style="margin-top:6px; font-size:10px; color:var(--text-muted); line-height:1.35; background:var(--bg-input); border:1px solid var(--border); border-radius:6px; padding:5px 7px;">
+              Used: <strong id="lblUsed42">0</strong>/<span id="lblAvail42">1</span> TLD (42ms) · <strong id="lblUsed25">0</strong>/<span id="lblAvail25">30</span> Surf (25ms)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rows & Holes Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Holes in Each Row (<span id="lblTotalRows">2</span>R · <span id="lblTotalHoles">20</span>H)</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnAddRow">+ Add Row</button>
+        </div>
+
+        <div class="rows-list" id="rowsList"></div>
+
+        <div class="grid-2" style="padding-top: 4px; border-top: 1px solid var(--border);">
+          <button type="button" class="btn btn-sm" id="btnEqualize">Equalize Rows</button>
+          <button type="button" class="btn btn-sm" id="btnToggleStagger">Staggered: ON</button>
+        </div>
+      </div>
+
+      <!-- Bench Geometry Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Bench Geometry</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <span class="field-label-row">Burden (m)</span>
+            <input type="number" id="inpBurden" class="num-input" min="1" max="12" step="0.1" value="3.0" />
+          </div>
+          <div class="field-group">
+            <span class="field-label-row">Spacing (m)</span>
+            <input type="number" id="inpSpacing" class="num-input" min="1" max="15" step="0.1" value="3.5" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <span class="field-label-row">Bench Ht (m)</span>
+            <input type="number" id="inpBenchHeight" class="num-input" min="1" max="25" step="0.5" value="8.0" />
+          </div>
+          <div class="field-group">
+            <span class="field-label-row">Hole Dia (mm)</span>
+            <input type="number" id="inpHoleDia" class="num-input" min="32" max="311" step="1" value="115" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label-row">Free Face Orientation</span>
+          <div class="segmented cols-4" id="faceSegmented">
+            <button type="button" data-face="south">South</button>
+            <button type="button" data-face="north">North</button>
+            <button type="button" data-face="east" class="active">East</button>
+            <button type="button" data-face="west">West</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paper Pattern Camera / Storage Card -->
+      <div class="card" id="paperPatternCard">
+        <div class="card-header">
+          <div class="card-title">📄 Paper Pattern Scan &amp; Align</div>
+          <label class="toggle-row" style="font-size:10.5px; color:var(--info);" title="Show or hide scanned paper overlay">
+            <span>Overlay</span>
+            <span class="toggle-switch">
+              <input type="checkbox" id="chkPaperVisible" checked />
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-primary btn-sm" id="btnPaperCamera">📷 Camera</button>
+          <button type="button" class="btn btn-sm" id="btnPaperUpload">📁 Storage</button>
+        </div>
+        <input type="file" id="inpPaperCamera" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="inpPaperFile" accept="image/*" style="display:none;" />
+
+        <div id="paperAlignControls" style="display:none; flex-direction:column; gap:7px; padding-top:4px; border-top:1px solid var(--border);">
+          <div class="field-group">
+            <div class="field-label-row"><span>Opacity</span><strong id="lblPaperOpacity">55%</strong></div>
+            <input type="range" id="rngPaperOpacity" class="scrubber" min="0.05" max="0.95" step="0.05" value="0.55" />
+          </div>
+          <div class="field-group">
+            <div class="field-label-row"><span>Scale</span><strong id="lblPaperScale">100%</strong></div>
+            <input type="range" id="rngPaperScale" class="scrubber" min="0.3" max="2.5" step="0.02" value="1.0" />
+          </div>
+          <div class="field-group">
+            <div class="field-label-row"><span>Rotation</span><strong id="lblPaperRot">0°</strong></div>
+            <input type="range" id="rngPaperRot" class="scrubber" min="-45" max="45" step="1" value="0" />
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <span class="field-label-row" style="font-size:10px;">Offset X (px)</span>
+              <input type="number" id="inpPaperX" class="num-input" step="5" value="0" style="padding:4px 6px; font-size:11.5px;" />
+            </div>
+            <div class="field-group">
+              <span class="field-label-row" style="font-size:10px;">Offset Y (px)</span>
+              <input type="number" id="inpPaperY" class="num-input" step="5" value="0" style="padding:4px 6px; font-size:11.5px;" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-primary btn-sm" id="btnDetectPaperHoles">🎯 Align to Dots</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnClearPaper">Clear Paper</button>
+          </div>
+        </div>
+        <div style="font-size:10px; color:var(--text-muted); line-height:1.35;" id="paperStatusText">
+          Snap or upload a paper hole pattern to align the blast grid directly over your drawn holes.
+        </div>
+      </div>
+
+      <!-- Visual Overlays Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Display &amp; Sound</div>
+        </div>
+        <div class="field-group">
+          <span class="field-label-row" style="font-size:10.5px;">Timing Label Mode</span>
+          <div class="segmented cols-2" id="timingModeSegmented">
+            <button type="button" data-timing="surface" class="active">Surface Only</button>
+            <button type="button" data-timing="both">Surface + DTH</button>
+          </div>
+        </div>
+        <label class="toggle-row">
+          <span>Show Surface Time Labels</span>
+          <span class="toggle-switch"><input type="checkbox" id="chkShowSurface" checked /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Show Total Firing Time (S+DTH)</span>
+          <span class="toggle-switch"><input type="checkbox" id="chkShowTotal" /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Show Timing Iso-Contours</span>
+          <span class="toggle-switch"><input type="checkbox" id="chkShowContours" /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Realistic Quarry Surface</span>
+          <span class="toggle-switch"><input type="checkbox" id="chkRealistic" checked /><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Blast Audio Effects</span>
+          <span class="toggle-switch"><input type="checkbox" id="chkSound" checked /><span class="slider"></span></span>
+        </label>
+        <button type="button" class="btn btn-primary" id="btnGoSequence" style="margin-top:6px; padding:10px; font-size:13px;">
+          🎯 View Full Blasting Sequence →
+        </button>
+      </div>
+    </aside>
+
+    <!-- Stage Area -->
+    <main class="stage">
+
+      <!-- Safety Alert / Auto-Adjust Banner -->
+      <div class="safety-banner" id="safetyBanner">
+        <span id="safetyBannerText"></span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnAutoRaiseRow" style="display:none;">Auto-raise Row Delay</button>
+          <button type="button" class="btn btn-sm" id="btnDropTo17" style="display:none;">Drop to 17 ms</button>
+          <button type="button" class="btn btn-sm" id="btnRaiseDth" style="display:none;">Raise DTH Instead</button>
+          <button type="button" class="btn btn-sm" id="btnDismissBanner">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi" id="kpiZero">
+          <span class="kpi-label">Tiger Det (0 ms)</span>
+          <span class="kpi-value" style="color: var(--accent-hover);" id="valZeroHole">R1-H1</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Nonel Consumables</span>
+          <span class="kpi-value" style="font-size:11.5px; color:#e2e8f0;" id="valNonelSpec">20 DTH · 18m · 1T</span>
+        </div>
+        <div class="kpi safe" id="kpiMaxSurface">
+          <span class="kpi-label">Max Surface / DTH</span>
+          <span class="kpi-value" id="valMaxSurface">225 / 400 ms</span>
+        </div>
+        <div class="safety-meter">
+          <div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+            <span>CUT-OFF MARGIN</span>
+            <span id="valMarginPct">56%</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Total Blast Time</span>
+          <span class="kpi-value" id="valTotalTime">625 ms</span>
+        </div>
+        <div class="kpi" id="kpiOverlaps">
+          <span class="kpi-label">Overlaps (&lt;8 ms)</span>
+          <span class="kpi-value" id="valOverlaps">0</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Est. Rock Vol</span>
+          <span class="kpi-value" id="valVolume">1,680 m³</span>
+        </div>
+      </div>
+
+      <!-- Always-Visible Quick Controls: Rows, Holes & Nonel Types -->
+      <div class="quick-bar" id="quickBar">
+        <!-- Rows -->
+        <div class="qb-group">
+          <span class="qb-label">Rows</span>
+          <button type="button" class="qb-btn" id="qbRowMinus" title="Remove Last Row">−</button>
+          <span class="qb-val" id="qbRowCount">2</span>
+          <button type="button" class="qb-btn" id="qbRowPlus" title="Add Row">+</button>
+        </div>
+
+        <!-- Holes per Row (quick uniform adjust) -->
+        <div class="qb-group">
+          <span class="qb-label">Holes/Row</span>
+          <button type="button" class="qb-btn" id="qbHoleMinus" title="Decrease Holes in Each Row">−</button>
+          <span class="qb-val" id="qbHoleCount">10</span>
+          <button type="button" class="qb-btn" id="qbHolePlus" title="Increase Holes in Each Row">+</button>
+          <button type="button" class="btn btn-sm" id="qbEditRows" style="padding:2px 6px; font-size:10px;" title="Edit Uneven Holes Per Row">Per Row</button>
+        </div>
+
+        <!-- DTH Nonel Type & Delay -->
+        <div class="qb-group">
+          <span class="qb-label">DTH Nonel</span>
+          <select class="qb-select" id="qbDthType" title="Select DTH Nonel Type">
+            <option value="250|12">25/250ms (12m)</option>
+            <option value="300|15">25/300ms (15m)</option>
+            <option value="400|18">25/400ms (18m)</option>
+            <option value="450|18">25/450ms (18m)</option>
+            <option value="500|24" selected>25/500ms (24m)</option>
+            <option value="custom">Custom DTH</option>
+          </select>
+          <input type="number" class="qb-num" id="qbDthMs" min="25" max="2000" step="25" value="500" title="DTH Delay (ms)" />
+          <span class="unit-tag" style="font-size:10px;">ms</span>
+        </div>
+
+        <!-- TLD (Between Rows) -->
+        <div class="qb-group">
+          <span class="qb-label">TLD</span>
+          <input type="number" class="qb-num" id="qbTldMs" min="0" max="500" step="1" value="42" title="TLD Delay (ms)" />
+          <span class="unit-tag" style="font-size:10px;">ms</span>
+          <span class="qb-label" style="margin-left:2px;">Qty</span>
+          <input type="number" class="qb-num" id="qbTldQty" min="0" max="500" step="1" value="1" title="Available TLD (Nos)" />
+        </div>
+
+        <!-- Surface Delay (Along Spacing / Row) -->
+        <div class="qb-group">
+          <span class="qb-label">Surface</span>
+          <input type="number" class="qb-num" id="qbSurfMs" min="0" max="500" step="1" value="25" title="Surface Delay (ms)" />
+          <span class="unit-tag" style="font-size:10px;">ms</span>
+          <span class="qb-label" style="margin-left:2px;">Qty</span>
+          <input type="number" class="qb-num" id="qbSurfQty" min="0" max="500" step="1" value="30" title="Available Surface Delay (Nos)" />
+        </div>
+      </div>
+
+      <!-- Interactive Canvas -->
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="blastCanvas"></canvas>
+
+        <div class="canvas-hint" id="canvasHint">
+          <span style="color:var(--accent);">●</span> Tap any hole to set <strong>0 ms</strong> initiation &amp; auto-adjust delays
+        </div>
+
+        <button type="button" class="floating-edit-btn" id="btnOpenEditPage" title="Edit Nonel, Rows, Holes &amp; Free Face">⚙ Edit</button>
+
+        <div class="canvas-tools">
+          <button class="btn btn-icon" id="btnZoomIn" title="Zoom In">+</button>
+          <button class="btn btn-icon" id="btnZoomOut" title="Zoom Out">−</button>
+          <button class="btn btn-icon" id="btnResetView" title="Fit Pattern to View">⊡</button>
+        </div>
+
+        <div class="canvas-legend">
+          <span class="legend-item"><span class="dot" style="background:#f59e0b; box-shadow:0 0 6px #f59e0b;"></span> 0 ms Start</span>
+          <span class="legend-item"><span class="dot" style="background:#facc15;"></span> 17 ms</span>
+          <span class="legend-item"><span class="dot" style="background:#ef4444;"></span> 25 ms</span>
+          <span class="legend-item"><span class="dot" style="background:#e2e8f0;"></span> 42 ms</span>
+          <span class="legend-item"><span class="dot" style="background:#38bdf8;"></span> 67 ms</span>
+          <span class="legend-item"><span class="dot" style="background:#a855f7;"></span> Other</span>
+        </div>
+
+        <!-- Hole Inspector -->
+        <div class="inspector" id="holeInspector">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <strong id="inspTitle" style="font-size:13px; color:var(--accent-hover);">Hole R1-H1</strong>
+            <button type="button" class="del-btn" id="btnCloseInspector">×</button>
+          </div>
+          <div class="inspector-grid">
+            <div class="insp-cell"><span>Surface Arrival</span><strong id="inspSurface">0 ms</strong></div>
+            <div class="insp-cell"><span>DTH Delay</span><strong id="inspDth">400 ms</strong></div>
+            <div class="insp-cell"><span>Total Firing</span><strong id="inspTotal">400 ms</strong></div>
+            <div class="insp-cell"><span>Parent Link</span><strong id="inspParent">Start</strong></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label-row" style="font-size:10.5px;">Custom DTH Override (ms)</span>
+            <div class="input-row">
+              <input type="number" id="inpHoleDth" class="num-input" min="0" max="2000" step="25" placeholder="Default" style="padding:4px 7px; font-size:12px;" />
+              <button type="button" class="btn btn-sm" id="btnResetHoleDth">Auto</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btnMakeZeroFromInsp">⚡ Set as 0 ms Initiation Hole</button>
+        </div>
+      </div>
+
+      <!-- Bottom Playback / Simulation Bar -->
+      <div class="sim-bar">
+        <button type="button" class="btn btn-primary" id="btnPlayPause" style="min-width:110px;">▶ Fire Blast</button>
+        <button type="button" class="btn" id="btnResetSim" title="Reset Simulation">↺</button>
+        <button type="button" class="btn btn-sm" id="btnSlowMo" title="Cycle Slow Motion Speed" style="min-width:68px; font-weight:700; white-space:nowrap;">🐢 12× SM</button>
+        <select class="header-select" id="speedSelect" title="Simulation Speed">
+          <option value="0.02">50× Slow-Mo</option>
+          <option value="0.04">25× Slow-Mo</option>
+          <option value="0.08" selected>12× Slow-Mo</option>
+          <option value="0.16">6× Slow-Mo</option>
+          <option value="0.33">3× Slow-Mo</option>
+        </select>
+        <div class="sim-scrubber">
+          <input type="range" id="simScrubber" class="scrubber" min="0" max="625" step="1" value="0" />
+          <span class="sim-time" id="simTimeDisplay">0 / 625 ms</span>
+        </div>
+        <span style="font-size:11px; color:var(--text-muted); white-space:nowrap;" id="simFiredCount">Fired: 0/20</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ─────────────────────────────────────────────
+         1. Application State
+      ───────────────────────────────────────────── */
+      const STANDARD_DELAYS = [17, 25, 42, 67, 100];
+
+      const state = {
+        rows: [10, 10],           // Number of holes per row (R1 is closest to free face)
+        staggered: true,
+        burden: 3.0,              // meters
+        spacing: 3.5,             // meters
+        benchHeight: 8.0,         // meters
+        holeDia: 115,             // mm
+        freeFace: 'east',         // south | north | east | west (default East per Nonel Tie-Up Designer)
+
+        dthDelay: 500,            // ms (hard upper cap for surface arrival time)
+        dthLength: 18,            // m (standard DTH Nonel cord length)
+        tigerDetCount: 1,         // Nos of Tiger detonators
+        surfaceNonelCount: 19,    // Nos of Surface Nonel connectors
+        surfaceNonelManual: false,// Manual override toggle for Surface Nonel (Nos)
+        dthNonelCount: 20,        // Nos of DTH Nonels
+        dthNonelManual: false,    // Manual override toggle for DTH Nonel (Nos)
+        useAvailableStock: true,  // Prioritize available 42ms / 25ms stock when connecting
+        stock42Count: 1,          // Available TLD (Nos)
+        stock25Count: 30,         // Available Surface Delay (Nos)
+        used42Count: 0,           // Computed 42ms used in tie-up
+        used25Count: 0,           // Computed 25ms used in tie-up
+        shortfallCount: 0,        // Links needing fallback if both stocks run out
+        rowDelay: 25,             // ms (along row surface connector)
+        interRowDelay: 42,        // ms (between rows surface connector)
+        autoCap: true,            // strictly auto-adjust surface delays so maxSurface <= dthDelay
+        uniqueSurfaceTiming: false,// disabled by default so exact 25ms/42ms link delays are preserved strictly
+
+        zeroHoleId: '0-0',        // "row-col" (Tiger det 0 ms)
+        holeDthOverrides: {},     // { "r-c": number }
+        customLinkOverrides: {},  // { "toId": { fromId, delay } } optional manual tweaks
+        manualLinks: [],          // [{ fromId, toId, delay, type }] used when in manual draw mode
+        manualPendingFrom: null,  // hole id currently selected as source in manual draw mode
+
+        mode: 'zero',             // zero | manual | inspect
+        selectedHoleId: null,
+        customFromId: null,
+
+        showSurface: true,
+        showTotal: false,         // default Surface Only timing view (toggleable to Surface + DTH)
+        showContours: false,
+        realisticSurface: true,
+        soundEnabled: true,
+
+        // Computed geometry & graph
+        holes: [],
+        links: [],
+        maxSurfaceTime: 0,
+        maxTotalTime: 0,
+        overlapCount: 0,
+        isCutoffRisk: false,
+        lastAutoAdjustNote: null,
+        suggestedMinDth: 400,
+        preAdjustRowDelay: null,
+        preAdjustInterDelay: null,
+
+        // Camera pan/zoom
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+
+        // Simulation state
+        simPlaying: false,
+        simTime: 0,               // ms elapsed
+        simSpeed: 0.08,           // ms per real ms
+        lastFrameTs: 0,
+        firedSet: new Set(),
+        particles: [],
+        shockwaves: [],
+        shakeIntensity: 0,
+
+        // Paper pattern camera/storage scan & alignment
+        paperPattern: {
+          img: null,
+          dataUrl: null,
+          visible: true,
+          opacity: 0.55,
+          scale: 1.0,
+          offsetX: 0,
+          offsetY: 0,
+          rotation: 0
+        }
+      };
+
+      /* ─────────────────────────────────────────────
+         2. DOM Helpers & References
+      ───────────────────────────────────────────── */
+      const $ = (id) => document.getElementById(id);
+      const canvas = $('blastCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = $('canvasWrap');
+
+      let rockPatternCanvas = null;
+      let audioCtx = null;
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function delayColor(ms) {
+        if (ms <= 0) return '#f59e0b';
+        if (ms === 17) return '#facc15';
+        if (ms === 25) return '#ef4444';
+        if (ms === 42) return '#f1f5f9';
+        if (ms === 67) return '#38bdf8';
+        return '#a855f7';
+      }
+
+      function delayName(ms) {
+        if (ms === 17) return 'YELLOW';
+        if (ms === 25) return 'RED';
+        if (ms === 42) return 'WHITE';
+        if (ms === 67) return 'BLUE';
+        return 'CUSTOM';
+      }
+
+      function holeLabel(r, c) {
+        return `R${r + 1}-H${c + 1}`;
+      }
+
+      function parseHoleId(id) {
+        const [r, c] = id.split('-').map(Number);
+        return { r, c };
+      }
+
+      /* ─────────────────────────────────────────────
+         3. Procedural Realistic Limestone Texture
+      ───────────────────────────────────────────── */
+      function buildRockTexture() {
+        const size = 256;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+
+        // Base warm crushed limestone
+        g.fillStyle = '#a89b84';
+        g.fillRect(0, 0, size, size);
+
+        // Soft patches (mineral/moisture variation)
+        let seed = 4219;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+
+        for (let i = 0; i < 48; i++) {
+          const x = rand() * size;
+          const y = rand() * size;
+          const rad = 18 + rand() * 44;
+          const grad = g.createRadialGradient(x, y, 2, x, y, rad);
+          const light = rand() > 0.5;
+          grad.addColorStop(0, light ? 'rgba(218, 206, 184, 0.22)' : 'rgba(92, 82, 68, 0.22)');
+          grad.addColorStop(1, 'rgba(168, 155, 132, 0)');
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(x, y, rad, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Fine gravel speckles
+        for (let i = 0; i < 2400; i++) {
+          const x = rand() * size;
+          const y = rand() * size;
+          const s = 0.8 + rand() * 2.1;
+          const tone = rand();
+          if (tone < 0.35) g.fillStyle = 'rgba(62, 54, 43, 0.28)';
+          else if (tone < 0.7) g.fillStyle = 'rgba(232, 224, 208, 0.25)';
+          else g.fillStyle = 'rgba(128, 114, 94, 0.24)';
+          g.fillRect(x, y, s, s);
+        }
+
+        // Subtle quarry fracture lines
+        g.strokeStyle = 'rgba(58, 49, 39, 0.20)';
+        g.lineWidth = 1;
+        for (let i = 0; i < 12; i++) {
+          let x = rand() * size;
+          let y = rand() * size;
+          g.beginPath();
+          g.moveTo(x, y);
+          const segs = 3 + Math.floor(rand() * 4);
+          for (let s = 0; s < segs; s++) {
+            x += (rand() - 0.5) * 40;
+            y += (rand() - 0.5) * 32;
+            g.lineTo(x, y);
+          }
+          g.stroke();
+        }
+
+        rockPatternCanvas = c;
+      }
+
+      /* ─────────────────────────────────────────────
+         4. Audio Synthesis (Realistic Blast Boom)
+      ───────────────────────────────────────────── */
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playBlastSound(intensity = 1) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        // Low sub thump
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(92 + Math.random() * 18, now);
+        osc.frequency.exponentialRampToValueAtTime(28, now + 0.22);
+        gain.gain.setValueAtTime(0.18 * intensity, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.27);
+
+        // Filtered rock burst noise
+        const bufLen = Math.floor(ac.sampleRate * 0.22);
+        const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.28));
+        }
+        const noise = ac.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(680 + Math.random() * 260, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + 0.2);
+
+        const nGain = ac.createGain();
+        nGain.gain.setValueAtTime(0.14 * intensity, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ac.destination);
+        noise.start(now);
+      }
+
+      /* ─────────────────────────────────────────────
+         5. Pattern Geometry & Dijkstra Timing Solver
+      ───────────────────────────────────────────── */
+      function buildHolePositions() {
+        const holes = [];
+        const B = Math.max(0.5, state.burden);
+        const S = Math.max(0.5, state.spacing);
+        const maxCols = Math.max(...state.rows);
+
+        for (let r = 0; r < state.rows.length; r++) {
+          const count = state.rows[r];
+          // Center shorter/uneven rows relative to max row width
+          const rowWidth = (count - 1) * S;
+          const maxWidth = (maxCols - 1) * S;
+          const centerOffset = (maxWidth - rowWidth) / 2;
+          const staggerOffset = (state.staggered && r % 2 === 1) ? (S * 0.5) : 0;
+
+          for (let c = 0; c < count; c++) {
+            // Canonical coords: row 0 at free face (y = 0), increasing inward (-y)
+            const localX = centerOffset + c * S + staggerOffset;
+            const localY = r * B; // distance behind free face
+            holes.push({
+              id: `${r}-${c}`,
+              r,
+              c,
+              label: holeLabel(r, c),
+              localX,
+              localY,
+              wx: 0,
+              wy: 0,
+              surfaceTime: 0,
+              dth: state.holeDthOverrides[`${r}-${c}`] ?? state.dthDelay,
+              totalTime: 0,
+              parentId: null,
+              incomingDelay: 0,
+              depthFromZero: 0
+            });
+          }
+        }
+
+        // Normalize local coords around center
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const h of holes) {
+          minX = Math.min(minX, h.localX);
+          maxX = Math.max(maxX, h.localX);
+          minY = Math.min(minY, h.localY);
+          maxY = Math.max(maxY, h.localY);
+        }
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+
+        // Rotate according to free face orientation so free face sits on the chosen side
+        for (const h of holes) {
+          const ox = h.localX - cx;
+          const oy = h.localY - cy; // 0 is toward free face, + is back of bench
+          if (state.freeFace === 'south') {
+            h.wx = ox;
+            h.wy = -oy; // free face at bottom (+y)
+          } else if (state.freeFace === 'north') {
+            h.wx = -ox;
+            h.wy = oy;  // free face at top (-y)
+          } else if (state.freeFace === 'east') {
+            h.wx = -oy; // free face at right (+x)
+            h.wy = -ox;
+          } else {
+            // west
+            h.wx = oy;  // free face at left (-x)
+            h.wy = ox;
+          }
+        }
+
+        return holes;
+      }
+
+      function solveTimingWithDelays(holes, rowD, interD) {
+        const byId = new Map(holes.map(h => [h.id, h]));
+        const adj = new Map(holes.map(h => [h.id, []]));
+
+        // Group by row
+        const rowMap = new Map();
+        for (const h of holes) {
+          if (!rowMap.has(h.r)) rowMap.set(h.r, []);
+          rowMap.get(h.r).push(h);
+        }
+        for (const list of rowMap.values()) {
+          list.sort((a, b) => a.c - b.c);
+        }
+
+        // Same-row links (bidirectional so ANY chosen 0 ms hole propagates smoothly both ways!)
+        for (const list of rowMap.values()) {
+          for (let i = 0; i < list.length - 1; i++) {
+            const a = list[i], b = list[i + 1];
+            adj.get(a.id).push({ to: b.id, delay: rowD, type: 'row' });
+            adj.get(b.id).push({ to: a.id, delay: rowD, type: 'row' });
+          }
+        }
+
+        // Between-row links (handle uneven row counts & staggered patterns via nearest valid neighbors)
+        const maxDist = Math.hypot(state.burden * 1.35, state.spacing * 0.95);
+        for (let r = 0; r < state.rows.length - 1; r++) {
+          const rowA = rowMap.get(r) || [];
+          const rowB = rowMap.get(r + 1) || [];
+          if (!rowA.length || !rowB.length) continue;
+
+          // Ensure every hole in rowB links to nearest hole in rowA, and vice versa for uneven rows
+          const addedPairs = new Set();
+          const addInterEdge = (a, b) => {
+            const key = a.id < b.id ? `${a.id}|${b.id}` : `${b.id}|${a.id}`;
+            if (addedPairs.has(key)) return;
+            addedPairs.add(key);
+            adj.get(a.id).push({ to: b.id, delay: interD, type: 'inter' });
+            adj.get(b.id).push({ to: a.id, delay: interD, type: 'inter' });
+          };
+
+          for (const b of rowB) {
+            let best = null, bestDist = Infinity;
+            for (const a of rowA) {
+              const d = Math.hypot(a.wx - b.wx, a.wy - b.wy);
+              if (d < bestDist) { bestDist = d; best = a; }
+            }
+            if (best) addInterEdge(best, b);
+          }
+
+          for (const a of rowA) {
+            let best = null, bestDist = Infinity;
+            for (const b of rowB) {
+              const d = Math.hypot(a.wx - b.wx, a.wy - b.wy);
+              if (d < bestDist) { bestDist = d; best = b; }
+            }
+            if (best && bestDist <= maxDist * 1.5) addInterEdge(a, best);
+          }
+        }
+
+        // Ensure valid zero hole
+        let zeroId = state.zeroHoleId;
+        if (!byId.has(zeroId)) {
+          zeroId = holes[0].id;
+          state.zeroHoleId = zeroId;
+        }
+
+        // If Manual Draw links exist and we are in manual mode with drawn links, propagate timing along drawn links
+        if (state.mode === 'manual' && state.manualLinks.length > 0) {
+          const validManual = state.manualLinks.filter(ml => byId.has(ml.fromId) && byId.has(ml.toId));
+          const children = new Map(holes.map(h => [h.id, []]));
+          for (const h of holes) {
+            h.surfaceTime = 0;
+            h.dth = state.holeDthOverrides[h.id] ?? state.dthDelay;
+            h.parentId = null;
+            h.incomingDelay = 0;
+            h.linkType = null;
+          }
+          for (const ml of validManual) {
+            children.get(ml.fromId).push(ml);
+          }
+          const visited = new Set([zeroId]);
+          const q = [zeroId];
+          while (q.length > 0) {
+            const cur = q.shift();
+            const curH = byId.get(cur);
+            for (const ml of children.get(cur)) {
+              if (visited.has(ml.toId)) continue;
+              visited.add(ml.toId);
+              const toH = byId.get(ml.toId);
+              toH.parentId = cur;
+              toH.incomingDelay = ml.delay;
+              toH.linkType = ml.type;
+              toH.surfaceTime = curH.surfaceTime + ml.delay;
+              q.push(ml.toId);
+            }
+          }
+          const links = [];
+          let maxSurf = 0, maxTotal = 0;
+          for (const ml of validManual) {
+            const fH = byId.get(ml.fromId), tH = byId.get(ml.toId);
+            links.push({
+              from: fH,
+              to: tH,
+              delay: ml.delay,
+              type: ml.type,
+              startTime: fH.surfaceTime,
+              endTime: fH.surfaceTime + ml.delay
+            });
+          }
+          for (const h of holes) {
+            h.totalTime = h.surfaceTime + h.dth;
+            if (h.surfaceTime > maxSurf) maxSurf = h.surfaceTime;
+            if (h.totalTime > maxTotal) maxTotal = h.totalTime;
+          }
+          const sortedTimes = holes.map(h => h.totalTime).sort((a, b) => a - b);
+          let overlaps = 0;
+          for (let i = 1; i < sortedTimes.length; i++) {
+            if (sortedTimes[i] - sortedTimes[i - 1] < 8) overlaps++;
+          }
+          return { maxSurf, maxTotal, links, overlaps };
+        }
+
+        // Serpentine (Snake) Chain Propagation from 0 ms hole:
+        // Guarantees strictly UNIQUE surface firing time per hole (0, 25, 50, 75 ... 225, 267, 292 ...)
+        // using strictly 25ms (rowDelay) for spacing-to-spacing and strictly 42ms (interRowDelay)
+        // ONLY for row-to-row jumps (capped at available TLD stock).
+        let used42 = 0, used25 = 0, shortfall = 0;
+        let rem42 = state.useAvailableStock ? Math.max(0, state.stock42Count | 0) : Infinity;
+        let rem25 = state.useAvailableStock ? Math.max(0, state.stock25Count | 0) : Infinity;
+
+        const zHole = byId.get(zeroId) || holes[0];
+        const rowKeys = [...rowMap.keys()].sort((a, b) => a - b);
+        // Order rows starting from the zero hole's row, going forward then backward
+        const zRowIdx = rowKeys.indexOf(zHole.r);
+        const orderedRows = [
+          ...rowKeys.slice(zRowIdx),
+          ...rowKeys.slice(0, zRowIdx).reverse()
+        ];
+
+        // Helper to build serpentine sequence
+        const chain = [];
+        let lastHole = null;
+
+        for (let ri = 0; ri < orderedRows.length; ri++) {
+          const rKey = orderedRows[ri];
+          const rList = [...rowMap.get(rKey)].sort((a, b) => a.c - b.c);
+          if (!rList.length) continue;
+
+          if (ri === 0) {
+            // Start at zHole; go to the closer end or forward first
+            const zPos = rList.findIndex(h => h.id === zHole.id);
+            if (zPos === 0) {
+              chain.push(...rList);
+            } else if (zPos === rList.length - 1) {
+              chain.push(...rList.reverse());
+            } else {
+              // Start at zHole, sweep forward to end, then reverse? No, to keep single-path spacing-to-spacing
+              // without jumping across zHole, sweep outward from zHole on first row only, then snake the rest.
+              // Actually, for zero repeated numbers:
+              // Branch 1: zHole -> right (25, 50, 75...)
+              // Wait: if we branch, left & right would BOTH get 25, 50... unless offset!
+              // So keep a strict single continuous chain ordering starting at zHole:
+              const forward = rList.slice(zPos);
+              const backward = rList.slice(0, zPos).reverse();
+              chain.push(...forward, ...backward);
+            }
+          } else {
+            // Pick the end of this row closest to lastHole for clean row-to-row TLD jump
+            const firstH = rList[0];
+            const lastH = rList[rList.length - 1];
+            const dFirst = Math.hypot(firstH.wx - lastHole.wx, firstH.wy - lastHole.wy);
+            const dLast = Math.hypot(lastH.wx - lastHole.wx, lastH.wy - lastHole.wy);
+            if (dLast < dFirst) {
+              chain.push(...rList.reverse());
+            } else {
+              chain.push(...rList);
+            }
+          }
+          lastHole = chain[chain.length - 1];
+        }
+
+        // Assign exact timings sequentially along the serpentine chain
+        for (let i = 0; i < chain.length; i++) {
+          const h = chain[i];
+          h.dth = state.holeDthOverrides[h.id] ?? state.dthDelay;
+          h.depthFromZero = i;
+          if (i === 0) {
+            h.surfaceTime = 0;
+            h.parentId = null;
+            h.incomingDelay = 0;
+            h.linkType = null;
+          } else {
+            const p = chain[i - 1];
+            const isInterRow = (h.r !== p.r);
+            const override = state.customLinkOverrides[h.id];
+            let linkDelay = rowD;
+            let lType = isInterRow ? 'inter' : 'row';
+
+            if (override && override.fromId === p.id) {
+              linkDelay = override.delay;
+              if (linkDelay === interD) used42++;
+              else used25++;
+            } else if (isInterRow) {
+              if (rem42 > 0) {
+                linkDelay = interD;
+                rem42--;
+                used42++;
+              } else if (rem25 > 0) {
+                linkDelay = rowD;
+                rem25--;
+                used25++;
+              } else {
+                linkDelay = rowD;
+                shortfall++;
+              }
+            } else {
+              if (rem25 > 0) {
+                linkDelay = rowD;
+                rem25--;
+                used25++;
+              } else {
+                linkDelay = rowD;
+                shortfall++;
+              }
+            }
+
+            h.parentId = p.id;
+            h.incomingDelay = linkDelay;
+            h.linkType = lType;
+            h.surfaceTime = p.surfaceTime + linkDelay;
+          }
+        }
+
+        state.used42Count = used42;
+        state.used25Count = used25;
+        state.shortfallCount = shortfall;
+
+        const links = [];
+        let maxSurf = 0;
+
+        // Enforce strictly unique surface firing millisecond per hole (no two holes blast at the same ms)
+        if (state.uniqueSurfaceTiming && state.mode !== 'manual') {
+          const usedSurfMs = new Set();
+          // Order holes by current surfaceTime, then depthFromZero, then row/col so 0ms stays 0
+          const orderedHoles = [...holes].sort((a, b) => {
+            if (a.id === zeroId) return -1;
+            if (b.id === zeroId) return 1;
+            if (a.surfaceTime !== b.surfaceTime) return a.surfaceTime - b.surfaceTime;
+            if ((a.depthFromZero || 0) !== (b.depthFromZero || 0)) return (a.depthFromZero || 0) - (b.depthFromZero || 0);
+            if (a.r !== b.r) return a.r - b.r;
+            return a.c - b.c;
+          });
+
+          const stepChoices = [17, 25, 42, 67, 100];
+          for (const h of orderedHoles) {
+            if (!Number.isFinite(h.surfaceTime)) h.surfaceTime = 0;
+            if (h.id === zeroId) {
+              h.surfaceTime = 0;
+              usedSurfMs.add(0);
+              continue;
+            }
+            if (usedSurfMs.has(h.surfaceTime)) {
+              const parentH = h.parentId ? byId.get(h.parentId) : null;
+              const baseT = parentH ? parentH.surfaceTime : 0;
+              let resolved = false;
+              // First try jumping by a standard Nonel delay from parent or current time
+              for (const sd of stepChoices) {
+                const cand = h.surfaceTime + sd;
+                if (!usedSurfMs.has(cand) && (!state.autoCap || cand <= state.dthDelay)) {
+                  h.surfaceTime = cand;
+                  h.incomingDelay = cand - baseT;
+                  resolved = true;
+                  break;
+                }
+              }
+              // Fallback: smallest unused integer ms above current surfaceTime
+              if (!resolved) {
+                let cand = h.surfaceTime + 1;
+                while (usedSurfMs.has(cand)) cand++;
+                h.surfaceTime = cand;
+                if (parentH) h.incomingDelay = Math.max(1, cand - baseT);
+              }
+            }
+            usedSurfMs.add(h.surfaceTime);
+          }
+        }
+
+        let maxTotal = 0;
+        for (const h of holes) {
+          if (!Number.isFinite(h.surfaceTime)) h.surfaceTime = 0;
+          h.totalTime = h.surfaceTime + h.dth;
+          if (h.surfaceTime > maxSurf) maxSurf = h.surfaceTime;
+          if (h.totalTime > maxTotal) maxTotal = h.totalTime;
+          if (h.parentId) {
+            const fromH = byId.get(h.parentId);
+            links.push({
+              from: fromH,
+              to: h,
+              delay: h.incomingDelay,
+              type: h.linkType,
+              startTime: fromH.surfaceTime,
+              endTime: h.surfaceTime
+            });
+          }
+        }
+
+        // Detect overlaps (< 8 ms separation between firing holes)
+        const sortedTimes = holes.map(h => h.totalTime).sort((a, b) => a - b);
+        let overlaps = 0;
+        for (let i = 1; i < sortedTimes.length; i++) {
+          if (sortedTimes[i] - sortedTimes[i - 1] < 8) overlaps++;
+        }
+
+        return { maxSurf, maxTotal, links, overlaps };
+      }
+
+      /* ─────────────────────────────────────────────
+         6. Auto-Adjust Engine (Surface <= DTH ALWAYS)
+      ───────────────────────────────────────────── */
+      function recalculate(opts = { allowAutoAdjust: true }) {
+        const holes = buildHolePositions();
+        const origRowD = state.rowDelay;
+        const origInterD = state.interRowDelay;
+
+        let res = solveTimingWithDelays(holes, state.rowDelay, state.interRowDelay);
+        let adjusted = false;
+        let note = null;
+        state.suggestedMinDth = Math.ceil(res.maxSurf / 25) * 25;
+
+        if (state.autoCap && opts.allowAutoAdjust && res.maxSurf > state.dthDelay) {
+          state.preAdjustRowDelay = origRowD;
+          state.preAdjustInterDelay = origInterD;
+
+          // Step 1: Try stepping down using standard Nonel delays (67->42->25->17)
+          let rD = state.rowDelay;
+          let iD = state.interRowDelay;
+
+          const stepDownStandard = (val) => {
+            const smaller = STANDARD_DELAYS.filter(d => d < val);
+            return smaller.length ? smaller[smaller.length - 1] : Math.max(0, Math.floor(val * 0.75));
+          };
+
+          for (let iter = 0; iter < 12; iter++) {
+            if (res.maxSurf <= state.dthDelay) break;
+            // Lower whichever is currently larger (prioritize inter-row if tied to keep relief)
+            if (iD >= rD && iD > 0) {
+              iD = stepDownStandard(iD);
+            } else if (rD > 0) {
+              rD = stepDownStandard(rD);
+            } else {
+              break;
+            }
+            res = solveTimingWithDelays(holes, rD, iD);
+            adjusted = true;
+          }
+
+          // Step 2: If still exceeding DTH (e.g. very long row or tiny DTH), scale proportionally to exact integer cap
+          if (res.maxSurf > state.dthDelay && res.maxSurf > 0) {
+            const ratio = (state.dthDelay * 0.99) / res.maxSurf;
+            rD = Math.max(0, Math.floor(rD * ratio));
+            iD = Math.max(0, Math.floor(iD * ratio));
+            res = solveTimingWithDelays(holes, rD, iD);
+            adjusted = true;
+
+            // Guarantee strictly <= dthDelay even with rounding
+            while (res.maxSurf > state.dthDelay && (rD > 0 || iD > 0)) {
+              if (rD >= iD && rD > 0) rD--;
+              else if (iD > 0) iD--;
+              res = solveTimingWithDelays(holes, rD, iD);
+            }
+          }
+
+          if (adjusted) {
+            state.rowDelay = rD;
+            state.interRowDelay = iD;
+            note = `Auto-adjusted surface delays (${origRowD}/${origInterD} → ${rD}/${iD} ms) so max surface (${res.maxSurf} ms) does not exceed DTH (${state.dthDelay} ms).`;
+          }
+        } else if (res.maxSurf <= state.dthDelay) {
+          state.preAdjustRowDelay = null;
+          state.preAdjustInterDelay = null;
+        }
+
+        state.holes = holes;
+        state.links = res.links;
+        state.maxSurfaceTime = res.maxSurf;
+        state.maxTotalTime = Math.max(res.maxTotal, state.dthDelay, 1);
+        state.overlapCount = res.overlaps;
+        state.isCutoffRisk = res.maxSurf > state.dthDelay;
+        state.lastAutoAdjustNote = note;
+
+        // Clamp simulation scrubber
+        if (state.simTime > state.maxTotalTime) {
+          state.simTime = state.maxTotalTime;
+        }
+
+        syncUI();
+        render();
+      }
+
+      /* ─────────────────────────────────────────────
+         7. UI Synchronization
+      ───────────────────────────────────────────── */
+      function syncUI() {
+        // Delay inputs & chips
+        $('inpDthDelay').value = state.dthDelay;
+        $('inpRowDelay').value = state.rowDelay;
+        $('inpInterDelay').value = state.interRowDelay;
+        $('lblRowColor').textContent = delayName(state.rowDelay);
+        $('lblInterColor').textContent = delayName(state.interRowDelay);
+
+        syncChipGroup('dthChips', state.dthDelay);
+        syncChipGroup('rowDelayChips', state.rowDelay);
+        syncChipGroup('interDelayChips', state.interRowDelay);
+
+        // Sync DTH Length & Tiger Det inputs
+        $('inpDthLength').value = state.dthLength;
+        $('inpTigerDet').value = state.tigerDetCount;
+
+        // Sync Quick Bar: Rows & Holes
+        $('qbRowCount').textContent = state.rows.length;
+        const uniqueCounts = new Set(state.rows);
+        $('qbHoleCount').textContent = uniqueCounts.size === 1 ? state.rows[0] : `${Math.min(...state.rows)}–${Math.max(...state.rows)}`;
+
+        // Sync Quick Bar & Sidebar DTH Type dropdowns
+        const dthKey = `${state.dthDelay}|${state.dthLength}`;
+        const dthMatch = ['250|12', '300|15', '400|18', '450|18', '500|24'].includes(dthKey) ? dthKey : 'custom';
+        $('qbDthType').value = dthMatch;
+        $('selDthType').value = dthMatch;
+        $('qbDthMs').value = state.dthDelay;
+
+        // Sync Quick Bar TLD & Surface Delay inputs
+        if ($('qbTldMs') && document.activeElement !== $('qbTldMs')) $('qbTldMs').value = state.interRowDelay;
+        if ($('qbTldQty') && document.activeElement !== $('qbTldQty')) $('qbTldQty').value = state.stock42Count;
+        if ($('qbSurfMs') && document.activeElement !== $('qbSurfMs')) $('qbSurfMs').value = state.rowDelay;
+        if ($('qbSurfQty') && document.activeElement !== $('qbSurfQty')) $('qbSurfQty').value = state.stock25Count;
+
+        // Totals
+        const totalHoles = state.holes.length;
+        $('lblTotalRows').textContent = state.rows.length;
+        $('lblTotalHoles').textContent = totalHoles;
+        $('btnToggleStagger').textContent = `Staggered: ${state.staggered ? 'ON' : 'OFF'}`;
+
+        // Zero hole KPI & Nonel consumables
+        const z = state.holes.find(h => h.id === state.zeroHoleId);
+        $('valZeroHole').textContent = z ? `${z.label} (T)` : '—';
+        if (!state.dthNonelManual) {
+          state.dthNonelCount = totalHoles;
+        }
+        if ($('inpDthNonel') && document.activeElement !== $('inpDthNonel')) {
+          $('inpDthNonel').value = state.dthNonelCount;
+        }
+        if ($('lblDthNonelMode')) {
+          $('lblDthNonelMode').textContent = state.dthNonelManual ? 'MANUAL' : 'AUTO';
+        }
+        if (!state.surfaceNonelManual) {
+          state.surfaceNonelCount = state.links ? state.links.length : Math.max(0, totalHoles - 1);
+        }
+        if ($('inpSurfaceNonel') && document.activeElement !== $('inpSurfaceNonel')) {
+          $('inpSurfaceNonel').value = state.surfaceNonelCount;
+        }
+        if ($('lblSurfaceNonelMode')) {
+          $('lblSurfaceNonelMode').textContent = state.surfaceNonelManual ? 'MANUAL' : 'AUTO';
+        }
+        $('valNonelSpec').textContent = `${state.dthNonelCount} DTH (${state.dthLength}m) · ${state.used42Count} TLD (${state.interRowDelay}ms) · ${state.used25Count} Surf (${state.rowDelay}ms) · ${state.tigerDetCount}T`;
+        if ($('chkUseStock')) $('chkUseStock').checked = !!state.useAvailableStock;
+        if ($('inpStock42') && document.activeElement !== $('inpStock42')) $('inpStock42').value = state.stock42Count;
+        if ($('inpStock25') && document.activeElement !== $('inpStock25')) $('inpStock25').value = state.stock25Count;
+        if ($('lblUsed42')) $('lblUsed42').textContent = state.used42Count;
+        if ($('lblAvail42')) $('lblAvail42').textContent = state.stock42Count;
+        if ($('lblUsed25')) $('lblUsed25').textContent = state.used25Count;
+        if ($('lblAvail25')) $('lblAvail25').textContent = state.stock25Count;
+        if ($('stockUsageSummary')) {
+          const baseTxt = `Used: <strong>${state.used42Count}</strong>/${state.stock42Count} TLD (${state.interRowDelay}ms) · <strong>${state.used25Count}</strong>/${state.stock25Count} Surf (${state.rowDelay}ms)`;
+          $('stockUsageSummary').innerHTML = state.shortfallCount > 0
+            ? baseTxt + ` <span style="color:#f87171;">(${state.shortfallCount} short!)</span>`
+            : baseTxt + (state.useAvailableStock ? ' <span style="color:#34d399;">(Within stock)</span>' : '');
+        }
+
+        // Safety KPI & Meter
+        const kpiMax = $('kpiMaxSurface');
+        $('valMaxSurface').textContent = `${state.maxSurfaceTime} / ${state.dthDelay} ms`;
+        const pct = Math.min(100, Math.round((state.maxSurfaceTime / Math.max(1, state.dthDelay)) * 100));
+        $('valMarginPct').textContent = state.isCutoffRisk ? 'CUT-OFF!' : `${pct}%`;
+        const fill = $('meterFill');
+        fill.style.width = `${pct}%`;
+        kpiMax.className = 'kpi';
+        if (state.isCutoffRisk) {
+          kpiMax.classList.add('danger');
+          fill.style.background = '#ef4444';
+        } else if (pct >= 88) {
+          kpiMax.classList.add('warn');
+          fill.style.background = '#f59e0b';
+        } else {
+          kpiMax.classList.add('safe');
+          fill.style.background = '#10b981';
+        }
+
+        $('valTotalTime').textContent = `${state.maxTotalTime} ms`;
+        $('valOverlaps').textContent = state.overlapCount;
+        const kpiOv = $('kpiOverlaps');
+        kpiOv.className = state.overlapCount > 0 ? 'kpi warn' : 'kpi safe';
+
+        // Est. rock volume (m³) = holes * burden * spacing * benchHeight
+        const vol = Math.round(totalHoles * state.burden * state.spacing * state.benchHeight);
+        $('valVolume').textContent = `${vol.toLocaleString()} m³`;
+
+        // Banner with one-tap fixes (Auto-raise Row Delay, Drop to 17 ms, Raise DTH)
+        const banner = $('safetyBanner');
+        const btnRaise = $('btnRaiseDth');
+        const btnAutoRow = $('btnAutoRaiseRow');
+        const btnDrop17 = $('btnDropTo17');
+        btnAutoRow.style.display = 'none';
+        btnDrop17.style.display = 'none';
+        btnRaise.style.display = 'none';
+
+        if (state.isCutoffRisk) {
+          banner.className = 'safety-banner show danger';
+          $('safetyBannerText').textContent = `⚠ Cut-off risk: Max surface arrival (${state.maxSurfaceTime} ms) exceeds DTH (${state.dthDelay} ms).`;
+          if (state.rowDelay > 17 || state.interRowDelay > 17) {
+            btnDrop17.style.display = 'inline-flex';
+          }
+          btnRaise.style.display = 'inline-flex';
+          btnRaise.textContent = `Raise DTH to ${state.suggestedMinDth} ms`;
+        } else if (state.lastAutoAdjustNote) {
+          banner.className = 'safety-banner show adjusted';
+          $('safetyBannerText').textContent = `✓ ${state.lastAutoAdjustNote}`;
+          if (state.preAdjustRowDelay !== null) {
+            btnRaise.style.display = 'inline-flex';
+            btnRaise.textContent = `Keep ${state.preAdjustRowDelay}/${state.preAdjustInterDelay} & Raise DTH`;
+          }
+        } else if (state.overlapCount > 0) {
+          banner.className = 'safety-banner show overlap';
+          $('safetyBannerText').textContent = `ℹ ${state.overlapCount} overlap(s) firing within < 8 ms. Tap to separate row delay.`;
+          btnAutoRow.style.display = 'inline-flex';
+        } else {
+          banner.className = 'safety-banner';
+        }
+
+        // Simulation scrubber
+        const scrub = $('simScrubber');
+        scrub.max = Math.max(100, state.maxTotalTime);
+        scrub.value = Math.round(state.simTime);
+        $('simTimeDisplay').textContent = `${Math.round(state.simTime)} / ${state.maxTotalTime} ms`;
+        $('simFiredCount').textContent = `Fired: ${state.firedSet.size}/${totalHoles}`;
+
+        // Render rows list
+        renderRowsList();
+        updateInspector();
+      }
+
+      function syncChipGroup(groupId, val) {
+        const group = $(groupId);
+        if (!group) return;
+        group.querySelectorAll('.chip').forEach(ch => {
+          ch.classList.toggle('active', Number(ch.dataset.val) === Number(val));
+        });
+      }
+
+      function renderRowsList() {
+        const list = $('rowsList');
+        list.innerHTML = '';
+        state.rows.forEach((count, rIdx) => {
+          const item = document.createElement('div');
+          item.className = 'row-item';
+
+          const badge = document.createElement('span');
+          badge.className = 'row-badge';
+          badge.textContent = `R${rIdx + 1}`;
+
+          const stepper = document.createElement('div');
+          stepper.className = 'stepper';
+
+          const btnMinus = document.createElement('button');
+          btnMinus.type = 'button';
+          btnMinus.className = 'step-btn';
+          btnMinus.textContent = '−';
+          btnMinus.onclick = () => {
+            if (state.rows[rIdx] > 1) {
+              state.rows[rIdx]--;
+              state.customLinkOverrides = {};
+              recalculate();
+            }
+          };
+
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          inp.className = 'step-val';
+          inp.min = 1;
+          inp.max = 30;
+          inp.value = count;
+          inp.onchange = () => {
+            const v = Math.max(1, Math.min(30, parseInt(inp.value, 10) || 1));
+            state.rows[rIdx] = v;
+            state.customLinkOverrides = {};
+            recalculate();
+          };
+
+          const btnPlus = document.createElement('button');
+          btnPlus.type = 'button';
+          btnPlus.className = 'step-btn';
+          btnPlus.textContent = '+';
+          btnPlus.onclick = () => {
+            if (state.rows[rIdx] < 30) {
+              state.rows[rIdx]++;
+              state.customLinkOverrides = {};
+              recalculate();
+            }
+          };
+
+          stepper.append(btnMinus, inp, btnPlus);
+
+          const labelHoles = document.createElement('span');
+          labelHoles.style.cssText = 'font-size:10.5px; color:var(--text-dim); margin-right:auto; margin-left:4px;';
+          labelHoles.textContent = 'holes';
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'del-btn';
+          del.textContent = '×';
+          del.title = `Remove Row ${rIdx + 1}`;
+          del.disabled = state.rows.length <= 1;
+          del.onclick = () => {
+            if (state.rows.length > 1) {
+              state.rows.splice(rIdx, 1);
+              state.customLinkOverrides = {};
+              recalculate();
+            }
+          };
+
+          item.append(badge, labelHoles, stepper, del);
+          list.appendChild(item);
+        });
+      }
+
+      function updateInspector() {
+        const box = $('holeInspector');
+        if (!state.selectedHoleId) {
+          box.classList.remove('show');
+          return;
+        }
+        const h = state.holes.find(x => x.id === state.selectedHoleId);
+        if (!h) {
+          box.classList.remove('show');
+          return;
+        }
+        box.classList.add('show');
+        $('inspTitle').textContent = `Hole ${h.label}` + (h.id === state.zeroHoleId ? ' · START' : '');
+        $('inspSurface').textContent = `${h.surfaceTime} ms`;
+        $('inspDth').textContent = `${h.dth} ms` + (state.holeDthOverrides[h.id] !== undefined ? ' *' : '');
+        $('inspTotal').textContent = `${h.totalTime} ms`;
+        const parent = h.parentId ? state.holes.find(x => x.id === h.parentId) : null;
+        $('inspParent').textContent = parent ? `${parent.label} (+${h.incomingDelay})` : '0 ms Origin';
+        $('inpHoleDth').value = state.holeDthOverrides[h.id] !== undefined ? state.holeDthOverrides[h.id] : '';
+      }
+
+      /* ─────────────────────────────────────────────
+         8. Canvas Coordinate Transforms & Hit Testing
+      ───────────────────────────────────────────── */
+      function getViewMetrics() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const hole of state.holes) {
+          minX = Math.min(minX, hole.wx);
+          maxX = Math.max(maxX, hole.wx);
+          minY = Math.min(minY, hole.wy);
+          maxY = Math.max(maxY, hole.wy);
+        }
+        const spanX = Math.max(4, maxX - minX + state.spacing * 2.4);
+        const spanY = Math.max(4, maxY - minY + state.burden * 2.6);
+
+        const baseScale = Math.min((w * 0.78) / spanX, (h * 0.74) / spanY);
+        const scale = Math.max(2.5, baseScale * state.zoom);
+
+        const cx = w / 2 + state.panX;
+        const cy = h / 2 + state.panY;
+
+        return { w, h, scale, cx, cy, minX, maxX, minY, maxY };
+      }
+
+      function worldToScreen(wx, wy, m) {
+        return {
+          x: m.cx + wx * m.scale,
+          y: m.cy + wy * m.scale
+        };
+      }
+
+      function screenToHole(sx, sy) {
+        const m = getViewMetrics();
+        const hitRadius = Math.max(20, m.scale * 0.52);
+        let best = null, bestD = hitRadius;
+        for (const hole of state.holes) {
+          const p = worldToScreen(hole.wx, hole.wy, m);
+          const d = Math.hypot(sx - p.x, sy - p.y);
+          if (d < bestD) {
+            bestD = d;
+            best = hole;
+          }
+        }
+        return best;
+      }
+
+      /* ─────────────────────────────────────────────
+         9. High-Realistic Canvas Renderer
+      ───────────────────────────────────────────── */
+      function render() {
+        const m = getViewMetrics();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(m.w * dpr) || canvas.height !== Math.round(m.h * dpr)) {
+          canvas.width = Math.round(m.w * dpr);
+          canvas.height = Math.round(m.h * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Micro screen shake on blast detonations
+        if (state.shakeIntensity > 0.2) {
+          const sx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+          const sy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // 1. Background / Realistic Quarry Bench Texture
+        drawQuarryBackground(m);
+
+        // 2. Free Face Cliff Drop & Debris Floor
+        drawFreeFace(m);
+
+        // 3. Optional Iso-Contour Timing Rings
+        if (state.showContours) {
+          drawTimingContours(m);
+        }
+
+        // 4. Subtle Metric Grid & Scale Bar
+        drawScaleBar(m);
+
+        // 5. NONEL Shock Tube Connections (curved realistic cords + spark animation)
+        drawShockTubes(m);
+
+        // 6. Drilled Boreholes, Rock Dust Collars, Badges & DTH Countdown Rings
+        drawHoles(m);
+
+        // 7. Blast Detonation Shockwaves & Rock Dust Particles
+        drawEffects(m);
+
+        ctx.restore();
+      }
+
+      function drawQuarryBackground(m) {
+        if (state.realisticSurface && rockPatternCanvas) {
+          const pat = ctx.createPattern(rockPatternCanvas, 'repeat');
+          ctx.save();
+          ctx.fillStyle = pat;
+          ctx.fillRect(0, 0, m.w, m.h);
+
+          // Soft sunlit directional vignette from top-left
+          const vig = ctx.createRadialGradient(m.w * 0.35, m.h * 0.3, 40, m.w * 0.5, m.h * 0.5, Math.max(m.w, m.h) * 0.85);
+          vig.addColorStop(0, 'rgba(255, 248, 232, 0.14)');
+          vig.addColorStop(0.65, 'rgba(30, 26, 20, 0.10)');
+          vig.addColorStop(1, 'rgba(18, 16, 13, 0.52)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, m.w, m.h);
+          ctx.restore();
+        } else {
+          // Blueprint CAD dark mode
+          ctx.fillStyle = '#0e151d';
+          ctx.fillRect(0, 0, m.w, m.h);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+          ctx.lineWidth = 1;
+          const step = Math.max(24, m.scale * 2);
+          for (let x = m.cx % step; x < m.w; x += step) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, m.h); ctx.stroke();
+          }
+          for (let y = m.cy % step; y < m.h; y += step) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(m.w, y); ctx.stroke();
+          }
+        }
+
+        // Paper pattern underlay/overlay aligned to grid center
+        const pp = state.paperPattern;
+        if (pp && pp.img && pp.visible) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0.05, Math.min(0.95, pp.opacity));
+          ctx.translate(m.cx + pp.offsetX, m.cy + pp.offsetY);
+          ctx.rotate((pp.rotation * Math.PI) / 180);
+          const baseW = Math.min(m.w * 0.85, Math.max(220, (m.maxX - m.minX + state.spacing * 3) * m.scale));
+          const aspect = pp.img.naturalHeight / Math.max(1, pp.img.naturalWidth);
+          const drawW = baseW * pp.scale;
+          const drawH = drawW * aspect;
+          ctx.drawImage(pp.img, -drawW / 2, -drawH / 2, drawW, drawH);
+          ctx.restore();
+        }
+      }
+
+      function drawFreeFace(m) {
+        const facePad = state.burden * 0.88;
+        ctx.save();
+
+        const isRealistic = state.realisticSurface;
+        const dropGrad = (x0, y0, x1, y1) => {
+          const g = ctx.createLinearGradient(x0, y0, x1, y1);
+          if (isRealistic) {
+            g.addColorStop(0, '#5a5042');
+            g.addColorStop(0.18, '#3f382e');
+            g.addColorStop(1, '#26221d');
+          } else {
+            g.addColorStop(0, 'rgba(245, 158, 11, 0.25)');
+            g.addColorStop(1, 'rgba(14, 21, 29, 0.95)');
+          }
+          return g;
+        };
+
+        let edgePos = 0;
+        let labelX = 0, labelY = 0, labelRot = 0;
+
+        if (state.freeFace === 'south') {
+          const p = worldToScreen(0, m.maxY + facePad, m);
+          edgePos = p.y;
+          ctx.fillStyle = dropGrad(0, edgePos, 0, m.h);
+          ctx.fillRect(0, edgePos, m.w, Math.max(0, m.h - edgePos));
+          // Crest highlight + shadow
+          ctx.strokeStyle = isRealistic ? '#2b251e' : '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, edgePos); ctx.lineTo(m.w, edgePos); ctx.stroke();
+          ctx.strokeStyle = isRealistic ? 'rgba(245, 236, 215, 0.45)' : 'rgba(245, 158, 11, 0.6)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(0, edgePos - 5); ctx.lineTo(m.w, edgePos - 5); ctx.stroke();
+          ctx.setLineDash([]);
+          labelX = m.w / 2; labelY = Math.min(m.h - 14, edgePos + 24);
+        } else if (state.freeFace === 'north') {
+          const p = worldToScreen(0, m.minY - facePad, m);
+          edgePos = p.y;
+          ctx.fillStyle = dropGrad(0, edgePos, 0, 0);
+          ctx.fillRect(0, 0, m.w, Math.max(0, edgePos));
+          ctx.strokeStyle = isRealistic ? '#2b251e' : '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(0, edgePos); ctx.lineTo(m.w, edgePos); ctx.stroke();
+          ctx.strokeStyle = 'rgba(245, 236, 215, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(0, edgePos + 5); ctx.lineTo(m.w, edgePos + 5); ctx.stroke();
+          ctx.setLineDash([]);
+          labelX = m.w / 2; labelY = Math.max(46, edgePos - 14);
+        } else if (state.freeFace === 'east') {
+          const p = worldToScreen(m.maxX + facePad, 0, m);
+          edgePos = p.x;
+          ctx.fillStyle = dropGrad(edgePos, 0, m.w, 0);
+          ctx.fillRect(edgePos, 0, Math.max(0, m.w - edgePos), m.h);
+          ctx.strokeStyle = isRealistic ? '#2b251e' : '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(edgePos, 0); ctx.lineTo(edgePos, m.h); ctx.stroke();
+          ctx.strokeStyle = 'rgba(245, 236, 215, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(edgePos - 5, 0); ctx.lineTo(edgePos - 5, m.h); ctx.stroke();
+          ctx.setLineDash([]);
+          labelX = Math.min(m.w - 22, edgePos + 24); labelY = m.h / 2; labelRot = Math.PI / 2;
+        } else {
+          const p = worldToScreen(m.minX - facePad, 0, m);
+          edgePos = p.x;
+          ctx.fillStyle = dropGrad(edgePos, 0, 0, 0);
+          ctx.fillRect(0, 0, Math.max(0, edgePos), m.h);
+          ctx.strokeStyle = isRealistic ? '#2b251e' : '#f59e0b';
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(edgePos, 0); ctx.lineTo(edgePos, m.h); ctx.stroke();
+          ctx.strokeStyle = 'rgba(245, 236, 215, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(edgePos + 5, 0); ctx.lineTo(edgePos + 5, m.h); ctx.stroke();
+          ctx.setLineDash([]);
+          labelX = Math.max(22, edgePos - 24); labelY = m.h / 2; labelRot = -Math.PI / 2;
+        }
+
+        // Draw "FREE FACE / BENCH CREST" label
+        ctx.save();
+        ctx.translate(labelX, labelY);
+        ctx.rotate(labelRot);
+        ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.letterSpacing = '2px';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isRealistic ? 'rgba(255, 238, 200, 0.85)' : '#f59e0b';
+        ctx.fillText(`▼ FREE FACE (${state.freeFace.toUpperCase()}) · ${state.benchHeight}m DROP ▼`, 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawTimingContours(m) {
+        const zeroHole = state.holes.find(h => h.id === state.zeroHoleId);
+        if (!zeroHole) return;
+        const zp = worldToScreen(zeroHole.wx, zeroHole.wy, m);
+
+        ctx.save();
+        const maxR = Math.max(m.w, m.h) * 0.7;
+        for (let i = 1; i <= 5; i++) {
+          const r = (maxR / 5) * i;
+          ctx.strokeStyle = state.realisticSurface ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 6]);
+          ctx.beginPath();
+          ctx.arc(zp.x, zp.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      function drawScaleBar(m) {
+        const barMeters = 5;
+        const px = barMeters * m.scale;
+        const x = m.w - px - 18;
+        const y = m.h - 18;
+        if (x < 180) return;
+
+        ctx.save();
+        ctx.strokeStyle = state.realisticSurface ? 'rgba(20,16,12,0.72)' : 'rgba(226,232,240,0.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 4);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x + px, y);
+        ctx.lineTo(x + px, y - 4);
+        ctx.stroke();
+
+        ctx.font = '700 10px -apple-system, sans-serif';
+        ctx.fillStyle = state.realisticSurface ? 'rgba(20,16,12,0.85)' : 'rgba(226,232,240,0.8)';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${barMeters} m`, x + px / 2, y - 7);
+        ctx.restore();
+      }
+
+      function getCurveControlPoint(p1, p2, linkType) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        // Gentle realistic shock-tube slack perpendicular to line
+        const slack = linkType === 'row' ? Math.min(10, len * 0.14) : Math.min(7, len * 0.08);
+        return {
+          x: mx - (dy / len) * slack,
+          y: my + (dx / len) * slack
+        };
+      }
+
+      function quadPoint(p1, cp, p2, t) {
+        const inv = 1 - t;
+        return {
+          x: inv * inv * p1.x + 2 * inv * t * cp.x + t * t * p2.x,
+          y: inv * inv * p1.y + 2 * inv * t * cp.y + t * t * p2.y
+        };
+      }
+
+      function drawShockTubes(m) {
+        ctx.save();
+        for (const link of state.links) {
+          const p1 = worldToScreen(link.from.wx, link.from.wy, m);
+          const p2 = worldToScreen(link.to.wx, link.to.wy, m);
+          const cp = getCurveControlPoint(p1, p2, link.type);
+          const col = delayColor(link.delay);
+
+          // Ground contact shadow under shock tube
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
+          ctx.lineWidth = 4.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(p1.x + 1.5, p1.y + 2);
+          ctx.quadraticCurveTo(cp.x + 1.5, cp.y + 2, p2.x + 1.5, p2.y + 2);
+          ctx.stroke();
+
+          // Dark outer sheath
+          ctx.strokeStyle = '#1f2937';
+          ctx.lineWidth = 3.4;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+          ctx.stroke();
+
+          // Color-coded Nonel shock tube core
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+          ctx.stroke();
+
+          // Traveling spark during simulation!
+          if (state.simTime > 0 && state.simTime >= link.startTime) {
+            const dur = Math.max(0.5, link.endTime - link.startTime);
+            const prog = Math.min(1, (state.simTime - link.startTime) / dur);
+
+            // Glow trail along ignited tube
+            ctx.strokeStyle = prog < 1 ? 'rgba(255, 225, 110, 0.95)' : 'rgba(251, 146, 60, 0.65)';
+            ctx.lineWidth = prog < 1 ? 3.2 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            const steps = 12;
+            const maxStep = Math.ceil(prog * steps);
+            for (let s = 1; s <= maxStep; s++) {
+              const tt = Math.min(prog, s / steps);
+              const qp = quadPoint(p1, cp, p2, tt);
+              ctx.lineTo(qp.x, qp.y);
+            }
+            ctx.stroke();
+
+            if (prog < 1) {
+              const sp = quadPoint(p1, cp, p2, prog);
+              const sg = ctx.createRadialGradient(sp.x, sp.y, 1, sp.x, sp.y, 10);
+              sg.addColorStop(0, '#ffffff');
+              sg.addColorStop(0.4, '#fde047');
+              sg.addColorStop(1, 'rgba(234, 88, 12, 0)');
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, 10, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Directional chevron arrow at midpoint
+          const mid = quadPoint(p1, cp, p2, 0.56);
+          const next = quadPoint(p1, cp, p2, 0.61);
+          const ang = Math.atan2(next.y - mid.y, next.x - mid.x);
+          ctx.save();
+          ctx.translate(mid.x, mid.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = col;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(5.5, 0);
+          ctx.lineTo(-3.5, -4);
+          ctx.lineTo(-1.8, 0);
+          ctx.lineTo(-3.5, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Small delay pill if zoomed in enough
+          if (m.scale > 15) {
+            const lblP = quadPoint(p1, cp, p2, 0.44);
+            ctx.font = '700 8.5px -apple-system, sans-serif';
+            const txt = `${link.delay}`;
+            const tw = ctx.measureText(txt).width + 6;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            roundRect(ctx, lblP.x - tw / 2, lblP.y - 6, tw, 12, 4);
+            ctx.fill();
+            ctx.fillStyle = col;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, lblP.x, lblP.y + 0.5);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawHoles(m) {
+        const pulse = (Math.sin(performance.now() * 0.006) + 1) / 2;
+
+        for (const h of state.holes) {
+          const p = worldToScreen(h.wx, h.wy, m);
+          const isZero = h.id === state.zeroHoleId;
+          const isSelected = h.id === state.selectedHoleId;
+          const isCustomFrom = h.id === state.customFromId || h.id === state.manualPendingFrom;
+          const isFired = state.simTime >= h.totalTime && state.simTime > 0;
+          const isDthBurning = state.simTime >= h.surfaceTime && state.simTime < h.totalTime && state.simTime > 0;
+          const hasCutoff = h.surfaceTime > state.dthDelay;
+
+          const baseR = Math.max(4, Math.min(18, m.scale * 0.28));
+
+          // Cut-off warning halo
+          if (hasCutoff) {
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, baseR + 8, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Pulsing initiation halo for 0 ms hole
+          if (isZero) {
+            const haloR = baseR + 6 + pulse * 8;
+            const hg = ctx.createRadialGradient(p.x, p.y, baseR * 0.8, p.x, p.y, haloR);
+            hg.addColorStop(0, 'rgba(245, 158, 11, 0.72)');
+            hg.addColorStop(1, 'rgba(245, 158, 11, 0)');
+            ctx.fillStyle = hg;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Realistic drilled rock dust collar ring
+          if (state.realisticSurface) {
+            const dustR = baseR * (isFired ? 2.1 : 1.55);
+            const dg = ctx.createRadialGradient(p.x, p.y, baseR * 0.6, p.x, p.y, dustR);
+            if (isFired) {
+              dg.addColorStop(0, 'rgba(54, 46, 38, 0.82)');
+              dg.addColorStop(0.55, 'rgba(92, 78, 62, 0.45)');
+              dg.addColorStop(1, 'rgba(120, 106, 86, 0)');
+            } else {
+              dg.addColorStop(0, 'rgba(236, 228, 212, 0.62)');
+              dg.addColorStop(0.7, 'rgba(198, 188, 170, 0.25)');
+              dg.addColorStop(1, 'rgba(168, 155, 132, 0)');
+            }
+            ctx.fillStyle = dg;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, dustR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // DTH Fuse Countdown Ring (when surface wave has arrived)
+          if (isDthBurning) {
+            const dthProg = Math.min(1, (state.simTime - h.surfaceTime) / Math.max(1, h.dth));
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, baseR + 4.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = dthProg > 0.78 ? '#ef4444' : '#f59e0b';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, baseR + 4.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - dthProg));
+            ctx.stroke();
+          }
+
+          // Borehole body
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, baseR, 0, Math.PI * 2);
+          if (isFired) {
+            ctx.fillStyle = '#292524';
+          } else if (isZero) {
+            ctx.fillStyle = '#f59e0b';
+          } else if (isDthBurning) {
+            ctx.fillStyle = '#7c2d12';
+          } else {
+            ctx.fillStyle = '#1e293b';
+          }
+          ctx.fill();
+
+          ctx.lineWidth = (isSelected || isCustomFrom) ? 3 : 2;
+          ctx.strokeStyle = isCustomFrom ? '#38bdf8' : isSelected ? '#ffffff' : isZero ? '#fef3c7' : '#0f172a';
+          ctx.stroke();
+
+          // Inner drillhole dark cavity / Tiger detonator cap
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, baseR * 0.44, 0, Math.PI * 2);
+          ctx.fillStyle = isZero ? '#0f172a' : isFired ? '#09090b' : '#020617';
+          ctx.fill();
+
+          // Tiny spark dot inside zero hole or burning DTH hole
+          if (isZero && !isFired) {
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, baseR * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Text labels around hole
+          ctx.textAlign = 'center';
+          if (state.showSurface) {
+            ctx.font = '800 9.5px -apple-system, sans-serif';
+            const sTxt = isZero ? '0 ms' : `${h.surfaceTime}`;
+            const tw = ctx.measureText(sTxt).width + 7;
+            ctx.fillStyle = isZero ? '#f59e0b' : 'rgba(15, 23, 42, 0.88)';
+            roundRect(ctx, p.x - tw / 2, p.y - baseR - 14, tw, 12.5, 4);
+            ctx.fill();
+            ctx.fillStyle = isZero ? '#0d1217' : (hasCutoff ? '#f87171' : '#f8fafc');
+            ctx.textBaseline = 'middle';
+            ctx.fillText(sTxt, p.x, p.y - baseR - 7.5);
+          }
+
+          if (state.showTotal) {
+            ctx.font = '700 8.5px -apple-system, sans-serif';
+            const tTxt = `${h.totalTime}`;
+            ctx.fillStyle = state.realisticSurface ? 'rgba(15, 13, 10, 0.82)' : 'rgba(203, 213, 225, 0.82)';
+            ctx.textBaseline = 'top';
+            ctx.fillText(tTxt, p.x, p.y + baseR + 3);
+          }
+        }
+      }
+
+      function drawEffects(m) {
+        // Shockwave rings
+        for (const sw of state.shockwaves) {
+          const p = worldToScreen(sw.wx, sw.wy, m);
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${sw.alpha})`;
+          ctx.lineWidth = Math.max(1, 3.5 * sw.alpha);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, sw.radius * m.scale * 0.25, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Warm inner flash
+          if (sw.alpha > 0.55) {
+            const fg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, 26);
+            fg.addColorStop(0, `rgba(255, 250, 210, ${(sw.alpha - 0.5) * 1.8})`);
+            fg.addColorStop(0.5, `rgba(249, 115, 22, ${(sw.alpha - 0.5) * 1.2})`);
+            fg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = fg;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 26, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Dust & rock fragmentation particles
+        for (const pt of state.particles) {
+          const p = worldToScreen(pt.wx, pt.wy, m);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      /* ─────────────────────────────────────────────
+         10. Simulation Loop & Particle Spawner
+      ───────────────────────────────────────────── */
+      function spawnBlastEffect(hole) {
+        state.shockwaves.push({
+          wx: hole.wx,
+          wy: hole.wy,
+          radius: 1,
+          alpha: 1.0
+        });
+
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.04 + Math.random() * 0.14;
+          const isSpark = i < 4;
+          state.particles.push({
+            wx: hole.wx,
+            wy: hole.wy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: isSpark ? 2.5 : (4 + Math.random() * 7),
+            alpha: isSpark ? 0.95 : 0.65,
+            color: isSpark ? '#fbbf24' : (i % 2 === 0 ? '#d6cbb8' : '#78716c')
+          });
+        }
+
+        state.shakeIntensity = Math.min(7, state.shakeIntensity + 2.6);
+        playBlastSound(0.75);
+      }
+
+      let rafId = null;
+      function animLoop(ts) {
+        const dtReal = state.lastFrameTs ? Math.min(50, ts - state.lastFrameTs) : 16;
+        state.lastFrameTs = ts;
+
+        if (state.simPlaying) {
+          state.simTime += dtReal * state.simSpeed;
+
+          // Check newly firing holes
+          for (const h of state.holes) {
+            if (!state.firedSet.has(h.id) && state.simTime >= h.totalTime) {
+              state.firedSet.add(h.id);
+              spawnBlastEffect(h);
+            }
+          }
+
+          if (state.simTime >= state.maxTotalTime + 60) {
+            state.simTime = state.maxTotalTime;
+            state.simPlaying = false;
+            $('btnPlayPause').textContent = '↺ Replay Blast';
+          }
+
+          $('simScrubber').value = Math.round(state.simTime);
+          $('simTimeDisplay').textContent = `${Math.round(state.simTime)} / ${state.maxTotalTime} ms`;
+          $('simFiredCount').textContent = `Fired: ${state.firedSet.size}/${state.holes.length}`;
+        }
+
+        // Update particles & shockwaves
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.radius += dtReal * 0.085;
+          sw.alpha -= dtReal * 0.0022;
+          if (sw.alpha <= 0) state.shockwaves.splice(i, 1);
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.wx += pt.vx * dtReal * 0.16;
+          pt.wy += pt.vy * dtReal * 0.16;
+          pt.vx *= 0.96;
+          pt.vy *= 0.96;
+          pt.alpha -= dtReal * 0.0012;
+          pt.size += dtReal * 0.004;
+          if (pt.alpha <= 0) state.particles.splice(i, 1);
+        }
+
+        if (state.shakeIntensity > 0) {
+          state.shakeIntensity = Math.max(0, state.shakeIntensity - dtReal * 0.02);
+        }
+
+        render();
+        rafId = requestAnimationFrame(animLoop);
+      }
+
+      /* ─────────────────────────────────────────────
+         11. Event Handlers & Controls
+      ───────────────────────────────────────────── */
+      function bindEvents() {
+        // Two-Window View Switcher (Setup vs Full-Screen Blast Sequence)
+        const setWindowView = (view) => {
+          document.body.classList.remove('view-setup', 'view-sequence');
+          document.body.classList.add(view === 'setup' ? 'view-setup' : 'view-sequence');
+          $('tabSetup').classList.toggle('active', view === 'setup');
+          $('tabSequence').classList.toggle('active', view === 'sequence');
+          if (view === 'sequence') {
+            setTimeout(() => {
+              state.panX = 0; state.panY = 0; state.zoom = 1;
+              render();
+            }, 30);
+          }
+        };
+        $('tabSetup').onclick = () => setWindowView('setup');
+        $('tabSequence').onclick = () => setWindowView('sequence');
+        $('btnGoSequence').onclick = () => setWindowView('sequence');
+        $('btnOpenEditPage').onclick = () => setWindowView('setup');
+
+        // Mobile sidebar drawer button switches cleanly to Setup window
+        $('btnToggleSidebar').onclick = () => {
+          setWindowView('setup');
+        };
+
+        // Mode switcher
+        $('modeSegmented').querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            state.mode = btn.dataset.mode;
+            state.customFromId = null;
+            state.manualPendingFrom = null;
+            $('modeSegmented').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+            $('manualControls').style.display = state.mode === 'manual' ? 'flex' : 'none';
+            if (state.mode === 'zero') {
+              $('modeDescription').innerHTML = 'Tap any hole to move the <strong>Tiger Det (0 ms)</strong>. Surface delays auto-adjust outward and stay ≤ DTH.';
+              $('canvasHint').innerHTML = '<span style="color:var(--accent);">●</span> Tap any hole to move <strong>Tiger Det (0 ms)</strong> &amp; auto-adjust';
+            } else if (state.mode === 'manual') {
+              $('modeDescription').innerHTML = 'Tap a <strong>source hole</strong>, then tap the <strong>next hole</strong> to sketch your custom Nonel tie-up sequence.';
+              $('canvasHint').innerHTML = '✎ Tap hole-to-hole to draw manual tie-up links';
+            } else {
+              $('modeDescription').innerHTML = 'Tap any hole to view exact surface arrival, DTH delay, total firing time, or override its DTH.';
+              $('canvasHint').innerHTML = '🔍 Tap any hole to inspect or customize DTH';
+            }
+            recalculate({ allowAutoAdjust: state.mode === 'zero' && state.autoCap });
+          };
+        });
+
+        $('btnUndoManual').onclick = () => {
+          if (state.manualLinks.length > 0) {
+            state.manualLinks.pop();
+            state.manualPendingFrom = null;
+            recalculate({ allowAutoAdjust: false });
+            toast('Removed last manual link');
+          }
+        };
+        $('btnClearManual').onclick = () => {
+          state.manualLinks = [];
+          state.manualPendingFrom = null;
+          recalculate({ allowAutoAdjust: false });
+          toast('Cleared manual links');
+        };
+
+        // Timing label mode toggle (Surface Only vs Surface + DTH)
+        $('timingModeSegmented').querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            const mode = btn.dataset.timing;
+            $('timingModeSegmented').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+            state.showSurface = true;
+            state.showTotal = (mode === 'both');
+            $('chkShowSurface').checked = true;
+            $('chkShowTotal').checked = state.showTotal;
+            render();
+          };
+        });
+
+        // DTH length & Tiger det count
+        $('inpDthLength').onchange = (e) => {
+          state.dthLength = Math.max(3, Math.min(50, parseInt(e.target.value, 10) || 18));
+          syncUI();
+        };
+        $('inpTigerDet').onchange = (e) => {
+          state.tigerDetCount = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
+          syncUI();
+        };
+
+        // DTH Nonel (Nos) Edit button & manual override
+        const btnEditDth = $('btnEditDthNonel');
+        const inpDthN = $('inpDthNonel');
+        if (btnEditDth && inpDthN) {
+          btnEditDth.onclick = () => {
+            const isEditing = !inpDthN.hasAttribute('readonly');
+            if (!isEditing) {
+              state.dthNonelManual = true;
+              inpDthN.removeAttribute('readonly');
+              inpDthN.style.opacity = '1';
+              inpDthN.style.borderColor = 'var(--accent)';
+              btnEditDth.textContent = 'Save';
+              btnEditDth.style.background = '#16a34a';
+              btnEditDth.style.color = '#fff';
+              inpDthN.focus();
+              inpDthN.select();
+              toast('Editing DTH Nonel (Nos)');
+            } else {
+              state.dthNonelCount = Math.max(0, Math.min(2000, parseInt(inpDthN.value, 10) || 0));
+              inpDthN.setAttribute('readonly', 'true');
+              inpDthN.style.opacity = '0.85';
+              inpDthN.style.borderColor = '';
+              btnEditDth.textContent = 'Edit';
+              btnEditDth.style.background = '';
+              btnEditDth.style.color = '';
+              syncUI();
+              toast(`DTH Nonel set to ${state.dthNonelCount} Nos`);
+            }
+          };
+          inpDthN.onchange = (e) => {
+            if (state.dthNonelManual) {
+              state.dthNonelCount = Math.max(0, Math.min(2000, parseInt(e.target.value, 10) || 0));
+              syncUI();
+            }
+          };
+        }
+
+        // Surface Nonel (Nos) Edit button & manual override
+        const btnEditSurf = $('btnEditSurfaceNonel');
+        const inpSurf = $('inpSurfaceNonel');
+        if (btnEditSurf && inpSurf) {
+          btnEditSurf.onclick = () => {
+            const isEditing = !inpSurf.hasAttribute('readonly');
+            if (!isEditing) {
+              state.surfaceNonelManual = true;
+              inpSurf.removeAttribute('readonly');
+              inpSurf.style.opacity = '1';
+              inpSurf.style.borderColor = 'var(--accent)';
+              btnEditSurf.textContent = 'Save';
+              btnEditSurf.style.background = '#16a34a';
+              btnEditSurf.style.color = '#fff';
+              inpSurf.focus();
+              inpSurf.select();
+              toast('Editing Surface Nonel (Nos)');
+            } else {
+              state.surfaceNonelCount = Math.max(0, Math.min(1000, parseInt(inpSurf.value, 10) || 0));
+              inpSurf.setAttribute('readonly', 'true');
+              inpSurf.style.opacity = '0.85';
+              inpSurf.style.borderColor = '';
+              btnEditSurf.textContent = 'Edit';
+              btnEditSurf.style.background = '';
+              btnEditSurf.style.color = '';
+              syncUI();
+              toast(`Surface Nonel set to ${state.surfaceNonelCount} Nos`);
+            }
+          };
+          inpSurf.onchange = (e) => {
+            if (state.surfaceNonelManual) {
+              state.surfaceNonelCount = Math.max(0, Math.min(1000, parseInt(e.target.value, 10) || 0));
+              syncUI();
+            }
+          };
+        }
+
+        // Quick-fix buttons
+        $('btnAutoRaiseRow').onclick = () => {
+          const next = STANDARD_DELAYS.find(d => d > state.rowDelay);
+          if (next) {
+            state.rowDelay = next;
+          } else {
+            state.rowDelay += 8;
+          }
+          recalculate({ allowAutoAdjust: true });
+          toast(`Row delay raised to ${state.rowDelay} ms to separate firing`);
+        };
+        $('btnDropTo17').onclick = () => {
+          state.rowDelay = 17;
+          if (state.interRowDelay > 42) state.interRowDelay = 42;
+          recalculate({ allowAutoAdjust: true });
+          toast('Dropped surface row delay to 17 ms');
+        };
+
+        // Available Nonel Stock (42ms / 25ms) controls
+        if ($('chkUseStock')) {
+          $('chkUseStock').onchange = (e) => {
+            state.useAvailableStock = e.target.checked;
+            recalculate({ allowAutoAdjust: true });
+            toast(state.useAvailableStock ? 'Connection limited to available 42ms/25ms stock' : 'Stock limit disabled');
+          };
+        }
+        if ($('inpStock42')) {
+          $('inpStock42').onchange = (e) => {
+            state.stock42Count = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            recalculate({ allowAutoAdjust: true });
+            toast(`42ms stock set to ${state.stock42Count} Nos`);
+          };
+        }
+        if ($('inpStock25')) {
+          $('inpStock25').onchange = (e) => {
+            state.stock25Count = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            recalculate({ allowAutoAdjust: true });
+            toast(`25ms stock set to ${state.stock25Count} Nos`);
+          };
+        }
+
+        // Auto-cap toggle
+        $('chkAutoCap').onchange = (e) => {
+          state.autoCap = e.target.checked;
+          recalculate({ allowAutoAdjust: state.autoCap });
+        };
+
+        // Unique surface timing toggle (no two holes share the same ms)
+        if ($('chkUniqueMs')) {
+          $('chkUniqueMs').checked = !!state.uniqueSurfaceTiming;
+          $('chkUniqueMs').onchange = (e) => {
+            state.uniqueSurfaceTiming = e.target.checked;
+            recalculate({ allowAutoAdjust: state.autoCap });
+            toast(state.uniqueSurfaceTiming
+              ? 'Unique ms ON: no two holes share the same surface timing'
+              : 'Unique ms OFF: simultaneous surface timings allowed');
+          };
+        }
+
+        // Quick Bar: Rows − / +
+        $('qbRowMinus').onclick = () => {
+          if (state.rows.length > 1) {
+            state.rows.pop();
+            state.customLinkOverrides = {};
+            recalculate();
+            toast(`Removed row · ${state.rows.length} row(s)`);
+          }
+        };
+        $('qbRowPlus').onclick = () => {
+          if (state.rows.length >= 12) {
+            toast('Maximum 12 rows supported.');
+            return;
+          }
+          const lastCount = state.rows[state.rows.length - 1] || 8;
+          state.rows.push(lastCount);
+          state.customLinkOverrides = {};
+          recalculate();
+          toast(`Added Row R${state.rows.length} (${lastCount} holes)`);
+        };
+
+        // Quick Bar: Holes/Row − / +
+        $('qbHoleMinus').onclick = () => {
+          if (state.rows.some(n => n > 1)) {
+            state.rows = state.rows.map(n => Math.max(1, n - 1));
+            state.customLinkOverrides = {};
+            recalculate();
+          }
+        };
+        $('qbHolePlus').onclick = () => {
+          if (state.rows.some(n => n < 30)) {
+            state.rows = state.rows.map(n => Math.min(30, n + 1));
+            state.customLinkOverrides = {};
+            recalculate();
+          }
+        };
+        $('qbEditRows').onclick = () => {
+          $('sidebar').classList.add('open');
+          $('rowsList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        // DTH Nonel Type selectors (Quick Bar & Sidebar)
+        const applyDthType = (val) => {
+          if (val !== 'custom') {
+            const [ms, len] = val.split('|').map(Number);
+            state.dthDelay = ms;
+            state.dthLength = len;
+            recalculate();
+            toast(`DTH Nonel set to 25/${ms} ms (${len} m)`);
+          }
+        };
+        $('qbDthType').onchange = (e) => applyDthType(e.target.value);
+        $('selDthType').onchange = (e) => applyDthType(e.target.value);
+        $('qbDthMs').onchange = (e) => {
+          state.dthDelay = Math.max(25, Math.min(2000, parseInt(e.target.value, 10) || 400));
+          recalculate();
+        };
+
+        // Quick Bar TLD & Surface Delay Stock handlers
+        if ($('qbTldMs')) {
+          $('qbTldMs').onchange = (e) => {
+            state.interRowDelay = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            state.customLinkOverrides = {};
+            recalculate();
+          };
+        }
+        if ($('qbTldQty')) {
+          $('qbTldQty').onchange = (e) => {
+            state.stock42Count = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            recalculate({ allowAutoAdjust: true });
+            toast(`TLD stock set to ${state.stock42Count} Nos`);
+          };
+        }
+        if ($('qbSurfMs')) {
+          $('qbSurfMs').onchange = (e) => {
+            state.rowDelay = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            state.customLinkOverrides = {};
+            recalculate();
+          };
+        }
+        if ($('qbSurfQty')) {
+          $('qbSurfQty').onchange = (e) => {
+            state.stock25Count = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+            recalculate({ allowAutoAdjust: true });
+            toast(`Surface Delay stock set to ${state.stock25Count} Nos`);
+          };
+        }
+
+        // DTH delay
+        $('inpDthDelay').onchange = (e) => {
+          state.dthDelay = Math.max(25, Math.min(2000, parseInt(e.target.value, 10) || 400));
+          recalculate();
+        };
+        $('dthChips').querySelectorAll('.chip').forEach(ch => {
+          ch.onclick = () => {
+            state.dthDelay = Number(ch.dataset.val);
+            recalculate();
+          };
+        });
+
+        // Row surface delay
+        $('inpRowDelay').onchange = (e) => {
+          state.rowDelay = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+          state.customLinkOverrides = {};
+          recalculate();
+        };
+        $('rowDelayChips').querySelectorAll('.chip').forEach(ch => {
+          ch.onclick = () => {
+            state.rowDelay = Number(ch.dataset.val);
+            state.customLinkOverrides = {};
+            recalculate();
+          };
+        });
+
+        // Inter-row surface delay
+        $('inpInterDelay').onchange = (e) => {
+          state.interRowDelay = Math.max(0, Math.min(500, parseInt(e.target.value, 10) || 0));
+          state.customLinkOverrides = {};
+          recalculate();
+        };
+        $('interDelayChips').querySelectorAll('.chip').forEach(ch => {
+          ch.onclick = () => {
+            state.interRowDelay = Number(ch.dataset.val);
+            state.customLinkOverrides = {};
+            recalculate();
+          };
+        });
+
+        // Add row
+        $('btnAddRow').onclick = () => {
+          if (state.rows.length >= 12) {
+            toast('Maximum 12 rows supported.');
+            return;
+          }
+          const lastCount = state.rows[state.rows.length - 1] || 8;
+          state.rows.push(lastCount);
+          state.customLinkOverrides = {};
+          recalculate();
+          toast(`Added Row R${state.rows.length} (${lastCount} holes)`);
+        };
+
+        $('btnEqualize').onclick = () => {
+          const target = state.rows[0] || 8;
+          state.rows = state.rows.map(() => target);
+          state.customLinkOverrides = {};
+          recalculate();
+          toast(`All rows set to ${target} holes`);
+        };
+
+        $('btnToggleStagger').onclick = () => {
+          state.staggered = !state.staggered;
+          recalculate();
+        };
+
+        // Bench geometry
+        $('inpBurden').onchange = (e) => { state.burden = Math.max(0.5, parseFloat(e.target.value) || 3); recalculate(); };
+        $('inpSpacing').onchange = (e) => { state.spacing = Math.max(0.5, parseFloat(e.target.value) || 3.5); recalculate(); };
+        $('inpBenchHeight').onchange = (e) => { state.benchHeight = Math.max(0.5, parseFloat(e.target.value) || 8); recalculate(); };
+        $('inpHoleDia').onchange = (e) => { state.holeDia = Math.max(32, parseInt(e.target.value, 10) || 115); recalculate(); };
+
+        // Free face orientation
+        $('faceSegmented').querySelectorAll('button').forEach(btn => {
+          btn.onclick = () => {
+            state.freeFace = btn.dataset.face;
+            $('faceSegmented').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+            state.panX = 0; state.panY = 0;
+            recalculate();
+          };
+        });
+
+        // Visual toggles
+        $('chkShowSurface').onchange = (e) => { state.showSurface = e.target.checked; render(); };
+        $('chkShowTotal').onchange = (e) => { state.showTotal = e.target.checked; render(); };
+        $('chkShowContours').onchange = (e) => { state.showContours = e.target.checked; render(); };
+        $('chkRealistic').onchange = (e) => { state.realisticSurface = e.target.checked; render(); };
+        $('chkSound').onchange = (e) => { state.soundEnabled = e.target.checked; };
+
+        // Banner buttons
+        $('btnRaiseDth').onclick = () => {
+          if (state.preAdjustRowDelay !== null && state.preAdjustInterDelay !== null) {
+            state.rowDelay = state.preAdjustRowDelay;
+            state.interRowDelay = state.preAdjustInterDelay;
+            const tmp = solveTimingWithDelays(state.holes, state.rowDelay, state.interRowDelay);
+            state.dthDelay = Math.ceil(tmp.maxSurf / 25) * 25;
+            state.preAdjustRowDelay = null;
+            state.preAdjustInterDelay = null;
+          } else {
+            state.dthDelay = state.suggestedMinDth;
+          }
+          recalculate();
+          toast(`DTH raised to ${state.dthDelay} ms`);
+        };
+        $('btnDismissBanner').onclick = () => {
+          state.lastAutoAdjustNote = null;
+          $('safetyBanner').className = 'safety-banner';
+        };
+
+        // Presets
+        $('presetSelect').onchange = (e) => {
+          const val = e.target.value;
+          state.customLinkOverrides = {};
+          state.holeDthOverrides = {};
+          state.panX = 0; state.panY = 0; state.zoom = 1;
+          resetSimulation();
+
+          if (val === '2x10_staggered') {
+            state.rows = [10, 10]; state.staggered = true; state.freeFace = 'east';
+            state.dthDelay = 400; state.rowDelay = 25; state.interRowDelay = 42; state.zeroHoleId = '0-0';
+          } else if (val === '3x8_limestone') {
+            state.rows = [8, 8, 8]; state.staggered = true; state.freeFace = 'south';
+            state.dthDelay = 400; state.rowDelay = 25; state.interRowDelay = 42; state.zeroHoleId = '0-0';
+          } else if (val === '4x7_vcut') {
+            state.rows = [7, 7, 7, 7]; state.staggered = true; state.freeFace = 'south';
+            state.dthDelay = 400; state.rowDelay = 25; state.interRowDelay = 42; state.zeroHoleId = '0-3';
+          } else if (val === '3row_uneven') {
+            state.rows = [11, 9, 6]; state.staggered = true; state.freeFace = 'south';
+            state.dthDelay = 400; state.rowDelay = 25; state.interRowDelay = 42; state.zeroHoleId = '0-5';
+          }
+
+          $('faceSegmented').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.face === state.freeFace));
+          recalculate();
+          toast('Preset loaded & timing verified');
+        };
+
+        // Zoom & Fit
+        $('btnZoomIn').onclick = () => { state.zoom = Math.min(4.0, state.zoom * 1.22); render(); };
+        $('btnZoomOut').onclick = () => { state.zoom = Math.max(0.15, state.zoom / 1.25); render(); };
+        $('btnResetView').onclick = () => { state.zoom = 1; state.panX = 0; state.panY = 0; render(); };
+
+        // Inspector
+        $('btnCloseInspector').onclick = () => { state.selectedHoleId = null; updateInspector(); render(); };
+        $('btnMakeZeroFromInsp').onclick = () => {
+          if (state.selectedHoleId) {
+            setZeroHole(state.selectedHoleId);
+          }
+        };
+        $('inpHoleDth').onchange = (e) => {
+          if (!state.selectedHoleId) return;
+          const v = parseInt(e.target.value, 10);
+          if (Number.isFinite(v) && v >= 0) {
+            state.holeDthOverrides[state.selectedHoleId] = v;
+          } else {
+            delete state.holeDthOverrides[state.selectedHoleId];
+          }
+          recalculate();
+        };
+        $('btnResetHoleDth').onclick = () => {
+          if (!state.selectedHoleId) return;
+          delete state.holeDthOverrides[state.selectedHoleId];
+          recalculate();
+        };
+
+        // Simulation Playback
+        $('btnPlayPause').onclick = () => {
+          ensureAudio();
+          if (state.simPlaying) {
+            state.simPlaying = false;
+            $('btnPlayPause').textContent = '▶ Resume';
+          } else {
+            if (state.simTime >= state.maxTotalTime - 2) {
+              resetSimulation();
+            }
+            state.simPlaying = true;
+            state.lastFrameTs = 0;
+            $('btnPlayPause').textContent = '⏸ Pause';
+          }
+        };
+        $('btnResetSim').onclick = resetSimulation;
+        const speedSteps = [
+          { val: 0.33, label: '3× SM', active: false },
+          { val: 0.16, label: '6× SM', active: false },
+          { val: 0.08, label: '12× SM', active: false },
+          { val: 0.04, label: '25× SM', active: true },
+          { val: 0.02, label: '50× SM', active: true }
+        ];
+        const updateSlowMoBtn = (val) => {
+          const match = speedSteps.find(s => Math.abs(s.val - val) < 0.005) || speedSteps[2];
+          const btn = $('btnSlowMo');
+          btn.textContent = `🐢 ${match.label}`;
+          btn.classList.toggle('btn-primary', match.active);
+        };
+        $('btnSlowMo').onclick = () => {
+          const curIdx = speedSteps.findIndex(s => Math.abs(s.val - state.simSpeed) < 0.005);
+          const next = speedSteps[(curIdx + 1) % speedSteps.length];
+          state.simSpeed = next.val;
+          $('speedSelect').value = String(next.val);
+          updateSlowMoBtn(next.val);
+          toast(`Slow Motion: ${next.label}`);
+        };
+        $('speedSelect').onchange = (e) => {
+          state.simSpeed = parseFloat(e.target.value) || 0.08;
+          updateSlowMoBtn(state.simSpeed);
+        };
+        $('simScrubber').oninput = (e) => {
+          state.simTime = Number(e.target.value);
+          state.simPlaying = false;
+          $('btnPlayPause').textContent = '▶ Play';
+          state.firedSet = new Set(state.holes.filter(h => h.totalTime <= state.simTime && state.simTime > 0).map(h => h.id));
+          $('simTimeDisplay').textContent = `${Math.round(state.simTime)} / ${state.maxTotalTime} ms`;
+          $('simFiredCount').textContent = `Fired: ${state.firedSet.size}/${state.holes.length}`;
+          render();
+        };
+
+        // Export Shareable PNG with stamped blast summary footer
+        $('btnExportPNG').onclick = () => {
+          try {
+            const stampH = 54;
+            const out = document.createElement('canvas');
+            out.width = canvas.width;
+            out.height = canvas.height + stampH;
+            const og = out.getContext('2d');
+            og.fillStyle = '#0d1217';
+            og.fillRect(0, 0, out.width, out.height);
+            og.drawImage(canvas, 0, 0);
+
+            og.fillStyle = '#141c24';
+            og.fillRect(0, canvas.height, out.width, stampH);
+            og.strokeStyle = '#f59e0b';
+            og.lineWidth = 2;
+            og.beginPath(); og.moveTo(0, canvas.height); og.lineTo(out.width, canvas.height); og.stroke();
+
+            const fs = Math.max(12, Math.min(20, Math.round(out.width / 58)));
+            og.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+            og.fillStyle = '#f8fafc';
+            og.textBaseline = 'middle';
+            const line = `BlastGrid Pro  |  ${state.rows.length} Rows (${state.rows.join('-')}) = ${state.holes.length} Holes  |  DTH ${state.dthDelay}ms (${state.dthLength}m)  |  Row ${state.rowDelay}ms / Inter ${state.interRowDelay}ms  |  Max Surf ${state.maxSurfaceTime}ms  |  ${state.dthNonelCount} DTH Nonel  |  ${state.surfaceNonelCount} Surf Nonel  |  ${state.tigerDetCount} Tiger Det  |  Face: ${state.freeFace.toUpperCase()}`;
+            og.fillText(line, 18, canvas.height + stampH / 2);
+
+            const fileName = `BlastGrid_${state.rows.join('x')}_DTH${state.dthDelay}_${state.freeFace}.png`;
+            const url = out.toDataURL('image/png');
+            if (window.AndroidApp && window.AndroidApp.saveBase64File) {
+              const b64 = url.split(',')[1];
+              window.AndroidApp.saveBase64File(b64, fileName, 'image/png');
+              toast('Saved PNG to Downloads');
+            } else {
+              const a = document.createElement('a');
+              a.download = fileName;
+              a.href = url;
+              a.click();
+              toast('Saved shareable PNG with blast details');
+            }
+          } catch (err) {
+            toast('Could not export PNG in this browser');
+          }
+        };
+
+        $('btnExportCSV').onclick = () => {
+          const rows = [['Hole', 'Row', 'Col', 'Parent', 'LinkDelay(ms)', 'SurfaceTime(ms)', 'DTH(ms)', 'TotalTime(ms)', 'CutOffRisk']];
+          const sorted = [...state.holes].sort((a, b) => a.totalTime - b.totalTime);
+          for (const h of sorted) {
+            const p = h.parentId ? state.holes.find(x => x.id === h.parentId) : null;
+            rows.push([
+              h.label, h.r + 1, h.c + 1,
+              p ? p.label : 'START',
+              h.incomingDelay, h.surfaceTime, h.dth, h.totalTime,
+              h.surfaceTime > state.dthDelay ? 'YES' : 'NO'
+            ]);
+          }
+          const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
+          const csvName = `BlastGrid_Sequence_${state.holes.length}holes.csv`;
+          if (window.AndroidApp && window.AndroidApp.saveTextFile) {
+            window.AndroidApp.saveTextFile(csv, csvName, 'text/csv');
+            toast('Saved CSV to Downloads');
+          } else {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = csvName;
+            a.click();
+            toast('Exported firing sequence CSV');
+          }
+        };
+
+        // Canvas Pointer (Pan + Tap/Click Hole)
+        let dragging = false;
+        let dragMoved = false;
+        let startX = 0, startY = 0;
+
+        canvas.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          dragMoved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (Math.hypot(dx, dy) > 5) dragMoved = true;
+          if (dragMoved) {
+            state.panX += dx;
+            state.panY += dy;
+            startX = e.clientX;
+            startY = e.clientY;
+            render();
+          }
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+          if (!dragging) return;
+          dragging = false;
+          if (!dragMoved) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = e.clientX - rect.left;
+            const sy = e.clientY - rect.top;
+            const hole = screenToHole(sx, sy);
+            if (hole) {
+              handleHoleClick(hole);
+            } else {
+              state.selectedHoleId = null;
+              updateInspector();
+              render();
+            }
+          }
+        });
+
+        // Two-finger pinch-to-zoom for mobile/touchscreens
+        let pinchDist = null;
+        canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            dragging = false;
+            pinchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+          }
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 2 && pinchDist) {
+            e.preventDefault();
+            const d = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const ratio = d / Math.max(10, pinchDist);
+            state.zoom = Math.max(0.15, Math.min(4.0, state.zoom * ratio));
+            pinchDist = d;
+            render();
+          }
+        }, { passive: false });
+        canvas.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) pinchDist = null;
+        }, { passive: true });
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.12 : 0.89;
+          state.zoom = Math.max(0.15, Math.min(4.0, state.zoom * factor));
+          render();
+        }, { passive: false });
+
+        window.addEventListener('resize', render);
+
+        // Paper Pattern Camera & Storage handlers
+        const loadPaperFile = (file) => {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              state.paperPattern.img = img;
+              state.paperPattern.dataUrl = ev.target.result;
+              state.paperPattern.visible = true;
+              state.paperPattern.offsetX = 0;
+              state.paperPattern.offsetY = 0;
+              state.paperPattern.rotation = 0;
+              state.paperPattern.scale = 1.0;
+              $('chkPaperVisible').checked = true;
+              $('paperAlignControls').style.display = 'flex';
+              $('inpPaperX').value = 0;
+              $('inpPaperY').value = 0;
+              $('rngPaperScale').value = 1.0;
+              $('lblPaperScale').textContent = '100%';
+              $('rngPaperRot').value = 0;
+              $('lblPaperRot').textContent = '0°';
+              $('paperStatusText').textContent = `Loaded ${file.name || 'paper scan'} (${img.naturalWidth}×${img.naturalHeight}). Adjust alignment or tap Align to Dots.`;
+              render();
+              toast('Paper pattern loaded — align & tap "Align to Dots"');
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        };
+
+        if ($('btnPaperCamera')) {
+          $('btnPaperCamera').onclick = () => $('inpPaperCamera').click();
+          $('inpPaperCamera').onchange = (e) => { loadPaperFile(e.target.files && e.target.files[0]); e.target.value = ''; };
+        }
+        if ($('btnPaperUpload')) {
+          $('btnPaperUpload').onclick = () => $('inpPaperFile').click();
+          $('inpPaperFile').onchange = (e) => { loadPaperFile(e.target.files && e.target.files[0]); e.target.value = ''; };
+        }
+        if ($('chkPaperVisible')) {
+          $('chkPaperVisible').onchange = (e) => { state.paperPattern.visible = e.target.checked; render(); };
+        }
+        if ($('rngPaperOpacity')) {
+          $('rngPaperOpacity').oninput = (e) => {
+            state.paperPattern.opacity = parseFloat(e.target.value) || 0.55;
+            $('lblPaperOpacity').textContent = `${Math.round(state.paperPattern.opacity * 100)}%`;
+            render();
+          };
+        }
+        if ($('rngPaperScale')) {
+          $('rngPaperScale').oninput = (e) => {
+            state.paperPattern.scale = parseFloat(e.target.value) || 1;
+            $('lblPaperScale').textContent = `${Math.round(state.paperPattern.scale * 100)}%`;
+            render();
+          };
+        }
+        if ($('rngPaperRot')) {
+          $('rngPaperRot').oninput = (e) => {
+            state.paperPattern.rotation = parseFloat(e.target.value) || 0;
+            $('lblPaperRot').textContent = `${state.paperPattern.rotation}°`;
+            render();
+          };
+        }
+        if ($('inpPaperX')) {
+          $('inpPaperX').onchange = (e) => { state.paperPattern.offsetX = parseFloat(e.target.value) || 0; render(); };
+        }
+        if ($('inpPaperY')) {
+          $('inpPaperY').onchange = (e) => { state.paperPattern.offsetY = parseFloat(e.target.value) || 0; render(); };
+        }
+        if ($('btnClearPaper')) {
+          $('btnClearPaper').onclick = () => {
+            state.paperPattern.img = null;
+            state.paperPattern.dataUrl = null;
+            $('paperAlignControls').style.display = 'none';
+            $('paperStatusText').textContent = 'Snap or upload a paper hole pattern to align the blast grid directly over your drawn holes.';
+            render();
+            toast('Cleared paper pattern');
+          };
+        }
+        if ($('btnDetectPaperHoles')) {
+          $('btnDetectPaperHoles').onclick = () => {
+            const img = state.paperPattern.img;
+            if (!img) return;
+            // Downsample to scan dark hand-drawn dots/circles on paper
+            const sw = 160;
+            const sh = Math.max(80, Math.round(160 * (img.naturalHeight / Math.max(1, img.naturalWidth))));
+            const sc = document.createElement('canvas');
+            sc.width = sw; sc.height = sh;
+            const sctx = sc.getContext('2d');
+            sctx.drawImage(img, 0, 0, sw, sh);
+            const data = sctx.getImageData(0, 0, sw, sh).data;
+            const visited = new Uint8Array(sw * sh);
+            const dots = [];
+
+            const isDark = (x, y) => {
+              const idx = (y * sw + x) * 4;
+              const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+              return lum < 95;
+            };
+
+            for (let y = 4; y < sh - 4; y++) {
+              for (let x = 4; x < sw - 4; x++) {
+                const pos = y * sw + x;
+                if (visited[pos] || !isDark(x, y)) continue;
+                // Flood fill small blob
+                const stack = [pos];
+                visited[pos] = 1;
+                let sumX = 0, sumY = 0, cnt = 0;
+                while (stack.length && cnt < 220) {
+                  const cur = stack.pop();
+                  const cx = cur % sw, cy = (cur - cx) / sw;
+                  sumX += cx; sumY += cy; cnt++;
+                  for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                    const nx = cx + dx, ny = cy + dy;
+                    if (nx < 1 || ny < 1 || nx >= sw - 1 || ny >= sh - 1) continue;
+                    const np = ny * sw + nx;
+                    if (!visited[np] && isDark(nx, ny)) {
+                      visited[np] = 1;
+                      stack.push(np);
+                    }
+                  }
+                }
+                if (cnt >= 3 && cnt <= 160) {
+                  dots.push({ x: sumX / cnt, y: sumY / cnt });
+                }
+              }
+            }
+
+            if (dots.length < 2) {
+              toast('Could not auto-detect dots — adjust Scale/Offset manually');
+              return;
+            }
+
+            // Cluster dots into rows by Y proximity
+            dots.sort((a, b) => a.y - b.y);
+            const rowThresh = Math.max(6, sh * 0.065);
+            const clusters = [];
+            for (const d of dots) {
+              const last = clusters[clusters.length - 1];
+              if (!last || Math.abs(d.y - last.meanY) > rowThresh) {
+                clusters.push({ meanY: d.y, items: [d] });
+              } else {
+                last.items.push(d);
+                last.meanY = last.items.reduce((acc, it) => acc + it.y, 0) / last.items.length;
+              }
+            }
+
+            const detectedRows = clusters
+              .filter(cl => cl.items.length >= 1)
+              .slice(0, 12)
+              .map(cl => Math.max(1, Math.min(30, cl.items.length)));
+
+            if (detectedRows.length >= 1) {
+              state.rows = detectedRows;
+              state.customLinkOverrides = {};
+              recalculate();
+              $('paperStatusText').textContent = `Aligned to ${detectedRows.length} rows (${detectedRows.join('-')}) from ${dots.length} detected paper marks.`;
+              toast(`Aligned grid: ${detectedRows.join(' · ')} holes`);
+            }
+          };
+        }
+      }
+
+      function setZeroHole(holeId) {
+        state.zeroHoleId = holeId;
+        state.selectedHoleId = holeId;
+        state.customLinkOverrides = {};
+        resetSimulation();
+        recalculate({ allowAutoAdjust: true });
+        const h = state.holes.find(x => x.id === holeId);
+        if (h) toast(`0 ms set at ${h.label} · surface delays auto-adjusted`);
+      }
+
+      function handleHoleClick(hole) {
+        if (state.mode === 'zero') {
+          setZeroHole(hole.id);
+        } else if (state.mode === 'inspect') {
+          state.selectedHoleId = hole.id;
+          updateInspector();
+          render();
+        } else if (state.mode === 'manual') {
+          if (!state.manualPendingFrom) {
+            state.manualPendingFrom = hole.id;
+            $('canvasHint').innerHTML = `✎ From <strong>${hole.label}</strong> → tap next hole to connect`;
+            render();
+          } else if (state.manualPendingFrom === hole.id) {
+            state.manualPendingFrom = null;
+            $('canvasHint').innerHTML = '✎ Tap hole-to-hole to draw manual tie-up links';
+            render();
+          } else {
+            const fromHole = state.holes.find(x => x.id === state.manualPendingFrom);
+            const sameRow = fromHole && fromHole.r === hole.r;
+            const d = sameRow ? state.rowDelay : state.interRowDelay;
+            // Remove existing link to this target hole if present
+            state.manualLinks = state.manualLinks.filter(ml => ml.toId !== hole.id);
+            state.manualLinks.push({
+              fromId: state.manualPendingFrom,
+              toId: hole.id,
+              delay: d,
+              type: sameRow ? 'row' : 'inter'
+            });
+            state.manualPendingFrom = hole.id;
+            recalculate({ allowAutoAdjust: false });
+            $('canvasHint').innerHTML = `✎ Linked to <strong>${hole.label}</strong> (+${d} ms) → tap next hole`;
+          }
+        }
+      }
+
+      function resetSimulation() {
+        state.simPlaying = false;
+        state.simTime = 0;
+        state.firedSet.clear();
+        state.particles = [];
+        state.shockwaves = [];
+        state.shakeIntensity = 0;
+        $('btnPlayPause').textContent = '▶ Fire Blast';
+        $('simScrubber').value = 0;
+        $('simTimeDisplay').textContent = `0 / ${state.maxTotalTime} ms`;
+        $('simFiredCount').textContent = `Fired: 0/${state.holes.length}`;
+        render();
+      }
+
+      /* ─────────────────────────────────────────────
+         12. Init
+      ───────────────────────────────────────────── */
+      buildRockTexture();
+      bindEvents();
+      recalculate();
+      rafId = requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>
